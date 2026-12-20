@@ -1,0 +1,6 @@
+{
+  "name": "SOLVLABS",
+  "description": "SOLVLABS helps businesses and organizations solve operational problems through thoughtfully designed software, digital systems and technology services.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

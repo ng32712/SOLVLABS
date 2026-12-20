@@ -1,0 +1,718 @@
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  AlertCircle,
+  CheckCircle2,
+  Info,
+  X,
+} from 'lucide-react';
+import { CONTACT_FORM_OPTIONS } from '../data/siteContent';
+import {
+  AsteriskBurst,
+  OvalHighlight,
+  SparkleStar,
+} from '../components/HandDrawnAccents';
+
+interface ContactPageProps {
+  search: string;
+}
+
+interface FormValues {
+  name: string;
+  email: string;
+  company: string;
+  role: string;
+  helpTopic: string;
+  description: string;
+  budget: string;
+  timeline: string;
+  privacyAccepted: boolean;
+}
+
+type FormErrors = Partial<Record<keyof FormValues, string>>;
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+export function ContactPage({ search }: ContactPageProps) {
+  const [values, setValues] = useState<FormValues>({
+    name: '',
+    email: '',
+    company: '',
+    role: '',
+    helpTopic: CONTACT_FORM_OPTIONS.helpTopics[0],
+    description: '',
+    budget: '',
+    timeline: '',
+    privacyAccepted: false,
+  });
+
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [submitStatus, setSubmitStatus] = useState<'idle' | 'error' | 'success'>(
+    'idle'
+  );
+  const [privacyModalOpen, setPrivacyModalOpen] = useState(false);
+
+  const statusRef = useRef<HTMLDivElement>(null);
+  const privacyTriggerRef = useRef<HTMLButtonElement>(null);
+
+  // Pre-select service topic when coming from a Services page CTA
+  useEffect(() => {
+    const params = new URLSearchParams(search);
+    const serviceParam = params.get('service');
+    if (
+      serviceParam &&
+      CONTACT_FORM_OPTIONS.helpTopics.includes(serviceParam)
+    ) {
+      setValues((prev) => ({ ...prev, helpTopic: serviceParam }));
+    }
+  }, [search]);
+
+  // Close privacy notice modal on Escape
+  useEffect(() => {
+    if (!privacyModalOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setPrivacyModalOpen(false);
+        privacyTriggerRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [privacyModalOpen]);
+
+  const validate = (form: FormValues): FormErrors => {
+    const nextErrors: FormErrors = {};
+    if (!form.name.trim()) {
+      nextErrors.name = 'Please enter your name.';
+    }
+    if (!form.email.trim()) {
+      nextErrors.email = 'Please enter your work email address.';
+    } else if (!EMAIL_PATTERN.test(form.email.trim())) {
+      nextErrors.email = 'Please enter a valid email address.';
+    }
+    if (!form.description.trim()) {
+      nextErrors.description =
+        'Please share a short description of what you would like to improve.';
+    } else if (form.description.trim().length < 15) {
+      nextErrors.description =
+        'Please add a little more detail (at least 15 characters).';
+    }
+    if (!form.privacyAccepted) {
+      nextErrors.privacyAccepted =
+        'Please acknowledge the privacy note before submitting.';
+    }
+    return nextErrors;
+  };
+
+  const handleFieldChange = <K extends keyof FormValues>(
+    field: K,
+    value: FormValues[K]
+  ) => {
+    setValues((prev) => ({ ...prev, [field]: value }));
+    if (errors[field]) {
+      setErrors((prev) => {
+        const updated = { ...prev };
+        delete updated[field];
+        return updated;
+      });
+    }
+    if (submitStatus === 'error') {
+      setSubmitStatus('idle');
+    }
+  };
+
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const validationErrors = validate(values);
+    setErrors(validationErrors);
+
+    if (Object.keys(validationErrors).length > 0) {
+      setSubmitStatus('error');
+      requestAnimationFrame(() => {
+        statusRef.current?.focus();
+      });
+      return;
+    }
+
+    // Frontend-only demo submission: no data is transmitted or persisted.
+    setSubmitStatus('success');
+    requestAnimationFrame(() => {
+      statusRef.current?.focus();
+    });
+  };
+
+  const handleReset = () => {
+    setValues({
+      name: '',
+      email: '',
+      company: '',
+      role: '',
+      helpTopic: CONTACT_FORM_OPTIONS.helpTopics[0],
+      description: '',
+      budget: '',
+      timeline: '',
+      privacyAccepted: false,
+    });
+    setErrors({});
+    setSubmitStatus('idle');
+  };
+
+  const inputBaseClass = (hasError: boolean) =>
+    `w-full rounded-xl bg-white border px-4 py-3 min-h-[46px] text-[15px] text-[#101A2C] placeholder:text-[#98A2B3] transition-colors focus:outline-none focus:ring-2 ${
+      hasError
+        ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/20'
+        : 'border-[#D5DCE8] hover:border-[#98A2B3] focus:border-[#3568F5] focus:ring-[#3568F5]/20'
+    }`;
+
+  return (
+    <div className="page-enter">
+      {/* Page Hero */}
+      <section
+        aria-labelledby="contact-heading"
+        className="pt-14 pb-12 sm:pt-20 sm:pb-16 border-b border-[#E4E8F0] bg-[#F8F9FC]"
+      >
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
+          <div className="relative max-w-3xl mx-auto text-center">
+            <SparkleStar
+              color="#FFD84D"
+              className="hidden sm:block absolute -top-4 -right-6 w-12 h-12 pointer-events-none accent-float"
+            />
+            <AsteriskBurst
+              color="#FF6B5E"
+              className="hidden sm:block absolute bottom-2 -left-10 w-8 h-8 pointer-events-none accent-spin-slow"
+            />
+            <p className="text-xs font-semibold tracking-[0.1em] uppercase text-[#3568F5] mb-5">
+              Contact
+            </p>
+            <h1
+              id="contact-heading"
+              className="font-display font-bold text-[#101A2C] text-[clamp(2.2rem,4.4vw,3.75rem)] leading-[1.08] tracking-[-0.035em] mb-6"
+            >
+              Let’s discuss the problem you want to{' '}
+              <OvalHighlight className="border-[#FF6B5E] bg-[#FFEAE8]">
+                solve.
+              </OvalHighlight>
+            </h1>
+            <p className="text-[#475467] text-lg sm:text-[19px] leading-[1.65] max-w-[58ch] mx-auto">
+              Share a little about your organization and what you would like to
+              improve. We’ll review your enquiry and get back to you using the
+              contact details you provide.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Form Section */}
+      <section className="py-14 sm:py-20 bg-white">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+            {/* Form Column */}
+            <div className="lg:col-span-8">
+              {/* Clear Frontend Demo Banner */}
+              <div
+                role="note"
+                className="mb-8 rounded-2xl bg-[#EAF0FF] border border-[#C9D8FB] px-5 py-4 flex items-start gap-3.5"
+              >
+                <Info
+                  className="w-5 h-5 text-[#3568F5] shrink-0 mt-0.5"
+                  aria-hidden="true"
+                />
+                <p className="text-sm leading-[1.55] text-[#1E293B]">
+                  <strong>Frontend demo notice:</strong> This form demonstrates
+                  client-side validation and confirmation states only. No
+                  message is sent or stored until a secure backend is connected.
+                </p>
+              </div>
+
+              {/* Accessible Status Banner */}
+              {submitStatus === 'error' && (
+                <div
+                  ref={statusRef}
+                  tabIndex={-1}
+                  role="alert"
+                  aria-live="assertive"
+                  className="mb-8 rounded-2xl bg-[#FEF2F2] border border-[#FECACA] px-5 py-4 flex items-start gap-3.5 text-[#991B1B]"
+                >
+                  <AlertCircle
+                    className="w-5 h-5 shrink-0 mt-0.5"
+                    aria-hidden="true"
+                  />
+                  <p className="text-sm sm:text-[15px] font-medium leading-[1.5]">
+                    We couldn’t send your enquiry. Please check the required
+                    fields and try again.
+                  </p>
+                </div>
+              )}
+
+              {submitStatus === 'success' ? (
+                <div
+                  ref={statusRef}
+                  tabIndex={-1}
+                  role="status"
+                  aria-live="polite"
+                  className="editorial-card rounded-3xl p-8 sm:p-12 bg-[#F8F9FC] border border-[#DCE5F7]"
+                >
+                  <div className="w-12 h-12 rounded-2xl bg-[#EAF0FF] text-[#3568F5] flex items-center justify-center mb-6">
+                    <CheckCircle2 className="w-6 h-6" aria-hidden="true" />
+                  </div>
+                  <h2 className="font-display font-bold text-[#101A2C] text-2xl sm:text-3xl tracking-[-0.025em] mb-4">
+                    Demo submission complete
+                  </h2>
+                  <p className="text-[#475467] text-base sm:text-lg leading-[1.65] mb-5">
+                    Thank you for contacting SOLVLABS. Your enquiry has been
+                    received. We’ll review it and respond using the contact
+                    details you provided.
+                  </p>
+                  <p className="text-sm text-[#667085] bg-white border border-[#E4E8F0] rounded-xl px-4 py-3 mb-8">
+                    Demo mode reminder: This is a frontend preview, so no email
+                    or database message was actually delivered.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    className="inline-flex items-center justify-center rounded-full bg-[#101A2C] hover:bg-[#1B2942] text-white text-sm font-semibold px-6 py-3 min-h-[44px] transition-colors"
+                  >
+                    Send another demo enquiry
+                  </button>
+                </div>
+              ) : (
+                <form
+                  onSubmit={handleSubmit}
+                  noValidate
+                  className="editorial-card rounded-3xl p-6 sm:p-10 bg-[#F8F9FC] space-y-6"
+                >
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    {/* Name */}
+                    <div>
+                      <label
+                        htmlFor="contact-name"
+                        className="block text-sm font-semibold text-[#101A2C] mb-2"
+                      >
+                        Name{' '}
+                        <span className="text-[#DC2626]" aria-hidden="true">
+                          *
+                        </span>
+                      </label>
+                      <input
+                        id="contact-name"
+                        name="name"
+                        type="text"
+                        autoComplete="name"
+                        required
+                        value={values.name}
+                        onChange={(e) => handleFieldChange('name', e.target.value)}
+                        aria-invalid={Boolean(errors.name)}
+                        aria-describedby={
+                          errors.name ? 'contact-name-error' : undefined
+                        }
+                        placeholder="Your full name"
+                        className={inputBaseClass(Boolean(errors.name))}
+                      />
+                      {errors.name && (
+                        <p
+                          id="contact-name-error"
+                          className="mt-1.5 text-xs font-medium text-[#B91C1C]"
+                        >
+                          {errors.name}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Work email */}
+                    <div>
+                      <label
+                        htmlFor="contact-email"
+                        className="block text-sm font-semibold text-[#101A2C] mb-2"
+                      >
+                        Work email{' '}
+                        <span className="text-[#DC2626]" aria-hidden="true">
+                          *
+                        </span>
+                      </label>
+                      <input
+                        id="contact-email"
+                        name="email"
+                        type="email"
+                        autoComplete="email"
+                        required
+                        value={values.email}
+                        onChange={(e) =>
+                          handleFieldChange('email', e.target.value)
+                        }
+                        aria-invalid={Boolean(errors.email)}
+                        aria-describedby={
+                          errors.email ? 'contact-email-error' : undefined
+                        }
+                        placeholder="you@organization.com"
+                        className={inputBaseClass(Boolean(errors.email))}
+                      />
+                      {errors.email && (
+                        <p
+                          id="contact-email-error"
+                          className="mt-1.5 text-xs font-medium text-[#B91C1C]"
+                        >
+                          {errors.email}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    {/* Company / organization */}
+                    <div>
+                      <label
+                        htmlFor="contact-company"
+                        className="block text-sm font-semibold text-[#101A2C] mb-2"
+                      >
+                        Company or organization{' '}
+                        <span className="font-normal text-[#667085]">
+                          (optional)
+                        </span>
+                      </label>
+                      <input
+                        id="contact-company"
+                        name="company"
+                        type="text"
+                        autoComplete="organization"
+                        value={values.company}
+                        onChange={(e) =>
+                          handleFieldChange('company', e.target.value)
+                        }
+                        placeholder="Organization name"
+                        className={inputBaseClass(false)}
+                      />
+                    </div>
+
+                    {/* Role */}
+                    <div>
+                      <label
+                        htmlFor="contact-role"
+                        className="block text-sm font-semibold text-[#101A2C] mb-2"
+                      >
+                        Your role{' '}
+                        <span className="font-normal text-[#667085]">
+                          (optional)
+                        </span>
+                      </label>
+                      <input
+                        id="contact-role"
+                        name="role"
+                        type="text"
+                        autoComplete="organization-title"
+                        value={values.role}
+                        onChange={(e) => handleFieldChange('role', e.target.value)}
+                        placeholder="e.g. Operations Manager"
+                        className={inputBaseClass(false)}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Help topic */}
+                  <div>
+                    <label
+                      htmlFor="contact-topic"
+                      className="block text-sm font-semibold text-[#101A2C] mb-2"
+                    >
+                      What do you need help with?
+                    </label>
+                    <select
+                      id="contact-topic"
+                      name="helpTopic"
+                      value={values.helpTopic}
+                      onChange={(e) =>
+                        handleFieldChange('helpTopic', e.target.value)
+                      }
+                      className={inputBaseClass(false)}
+                    >
+                      {CONTACT_FORM_OPTIONS.helpTopics.map((topic) => (
+                        <option key={topic} value={topic}>
+                          {topic}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {/* Project description */}
+                  <div>
+                    <label
+                      htmlFor="contact-description"
+                      className="block text-sm font-semibold text-[#101A2C] mb-2"
+                    >
+                      Project description{' '}
+                      <span className="text-[#DC2626]" aria-hidden="true">
+                        *
+                      </span>
+                    </label>
+                    <textarea
+                      id="contact-description"
+                      name="description"
+                      rows={5}
+                      required
+                      value={values.description}
+                      onChange={(e) =>
+                        handleFieldChange('description', e.target.value)
+                      }
+                      aria-invalid={Boolean(errors.description)}
+                      aria-describedby={
+                        errors.description
+                          ? 'contact-description-error'
+                          : 'contact-description-hint'
+                      }
+                      placeholder="Describe the process or problem you want to improve, who is affected, and what a better outcome looks like."
+                      className={`${inputBaseClass(
+                        Boolean(errors.description)
+                      )} resize-y min-h-[132px]`}
+                    />
+                    <p
+                      id="contact-description-hint"
+                      className="mt-1.5 text-xs text-[#667085]"
+                    >
+                      No technical specification needed—plain language is great.
+                    </p>
+                    {errors.description && (
+                      <p
+                        id="contact-description-error"
+                        className="mt-1.5 text-xs font-medium text-[#B91C1C]"
+                      >
+                        {errors.description}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    {/* Budget range */}
+                    <div>
+                      <label
+                        htmlFor="contact-budget"
+                        className="block text-sm font-semibold text-[#101A2C] mb-2"
+                      >
+                        Budget range{' '}
+                        <span className="font-normal text-[#667085]">
+                          (optional)
+                        </span>
+                      </label>
+                      <select
+                        id="contact-budget"
+                        name="budget"
+                        value={values.budget}
+                        onChange={(e) =>
+                          handleFieldChange('budget', e.target.value)
+                        }
+                        className={inputBaseClass(false)}
+                      >
+                        <option value="">Select an option</option>
+                        {CONTACT_FORM_OPTIONS.budgetRanges.map((range) => (
+                          <option key={range} value={range}>
+                            {range}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    {/* Timeline */}
+                    <div>
+                      <label
+                        htmlFor="contact-timeline"
+                        className="block text-sm font-semibold text-[#101A2C] mb-2"
+                      >
+                        Timeline{' '}
+                        <span className="font-normal text-[#667085]">
+                          (optional)
+                        </span>
+                      </label>
+                      <select
+                        id="contact-timeline"
+                        name="timeline"
+                        value={values.timeline}
+                        onChange={(e) =>
+                          handleFieldChange('timeline', e.target.value)
+                        }
+                        className={inputBaseClass(false)}
+                      >
+                        <option value="">Select an option</option>
+                        {CONTACT_FORM_OPTIONS.timelines.map((item) => (
+                          <option key={item} value={item}>
+                            {item}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Privacy Acknowledgement */}
+                  <div className="pt-1">
+                    <div className="flex items-start gap-3">
+                      <input
+                        id="contact-privacy"
+                        name="privacyAccepted"
+                        type="checkbox"
+                        required
+                        checked={values.privacyAccepted}
+                        onChange={(e) =>
+                          handleFieldChange('privacyAccepted', e.target.checked)
+                        }
+                        aria-invalid={Boolean(errors.privacyAccepted)}
+                        aria-describedby={
+                          errors.privacyAccepted
+                            ? 'contact-privacy-error'
+                            : undefined
+                        }
+                        className="mt-1 w-5 h-5 rounded border-[#D5DCE8] text-[#3568F5] focus:ring-[#3568F5] shrink-0 cursor-pointer"
+                      />
+                      <label
+                        htmlFor="contact-privacy"
+                        className="text-sm text-[#475467] leading-[1.55] cursor-pointer"
+                      >
+                        I acknowledge the{' '}
+                        <button
+                          ref={privacyTriggerRef}
+                          type="button"
+                          onClick={() => setPrivacyModalOpen(true)}
+                          className="text-[#3568F5] font-semibold underline underline-offset-2 hover:text-[#101A2C] transition-colors"
+                        >
+                          privacy notice
+                        </button>{' '}
+                        and understand this frontend form is a demonstration
+                        only.{' '}
+                        <span className="text-[#DC2626]" aria-hidden="true">
+                          *
+                        </span>
+                      </label>
+                    </div>
+                    {errors.privacyAccepted && (
+                      <p
+                        id="contact-privacy-error"
+                        className="mt-1.5 text-xs font-medium text-[#B91C1C]"
+                      >
+                        {errors.privacyAccepted}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="pt-2">
+                    <button
+                      type="submit"
+                      className="w-full sm:w-auto inline-flex items-center justify-center rounded-full bg-[#3568F5] hover:bg-[#2756DC] text-white text-[15px] font-semibold px-8 py-3.5 min-h-[48px] transition-colors shadow-[0_10px_24px_-10px_rgba(53,104,245,0.65)] cursor-pointer"
+                    >
+                      Send Enquiry
+                    </button>
+                  </div>
+                </form>
+              )}
+            </div>
+
+            {/* Side Note */}
+            <aside className="lg:col-span-4 space-y-6">
+              <div className="rounded-3xl bg-[#F8F9FC] border border-[#E4E8F0] p-7">
+                <h2 className="font-display font-bold text-[#101A2C] text-xl tracking-[-0.02em] mb-4">
+                  What happens next
+                </h2>
+                <ol className="space-y-4 text-sm text-[#475467] leading-[1.6]">
+                  <li className="flex gap-3">
+                    <span className="text-[#3568F5] font-semibold tabular-nums shrink-0">
+                      01
+                    </span>
+                    <span>
+                      We review the operational challenge and goals you share.
+                    </span>
+                  </li>
+                  <li className="flex gap-3">
+                    <span className="text-[#3568F5] font-semibold tabular-nums shrink-0">
+                      02
+                    </span>
+                    <span>
+                      We arrange a short discovery conversation to clarify
+                      context and priorities.
+                    </span>
+                  </li>
+                  <li className="flex gap-3">
+                    <span className="text-[#3568F5] font-semibold tabular-nums shrink-0">
+                      03
+                    </span>
+                    <span>
+                      We outline practical next steps—whether a focused prototype,
+                      phased build, or technical guidance.
+                    </span>
+                  </li>
+                </ol>
+              </div>
+
+              <div className="rounded-3xl bg-white border border-[#E4E8F0] p-7">
+                <h2 className="font-display font-bold text-[#101A2C] text-lg tracking-[-0.02em] mb-2">
+                  Direct contact details
+                </h2>
+                <p className="text-sm text-[#667085] leading-[1.6]">
+                  Official email, phone, and office details are not published in
+                  this frontend preview and will be added once approved.
+                </p>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      {/* Accessible Privacy Notice Dialog */}
+      {privacyModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="privacy-dialog-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-[#101A2C]/60 backdrop-blur-xs"
+          onClick={() => {
+            setPrivacyModalOpen(false);
+            privacyTriggerRef.current?.focus();
+          }}
+        >
+          <div
+            className="bg-white rounded-3xl max-w-lg w-full p-7 sm:p-8 shadow-2xl border border-[#E4E8F0]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4 mb-4">
+              <h2
+                id="privacy-dialog-title"
+                className="font-display font-bold text-[#101A2C] text-2xl tracking-[-0.02em]"
+              >
+                Privacy Notice (Demo)
+              </h2>
+              <button
+                type="button"
+                aria-label="Close privacy notice"
+                onClick={() => {
+                  setPrivacyModalOpen(false);
+                  privacyTriggerRef.current?.focus();
+                }}
+                className="w-10 h-10 rounded-full hover:bg-[#F8F9FC] flex items-center justify-center text-[#667085] hover:text-[#101A2C] transition-colors shrink-0"
+              >
+                <X className="w-5 h-5" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="space-y-3 text-sm sm:text-[15px] text-[#475467] leading-[1.65]">
+              <p>
+                This website is a frontend-only demonstration for SOLVLABS. Any
+                information entered into this contact form stays strictly inside
+                your browser session and is not sent to a server, email inbox,
+                or database.
+              </p>
+              <p>
+                When a secure backend is connected in production, an approved
+                SOLVLABS privacy policy detailing how enquiry data is handled,
+                retained, and protected should replace this notice.
+              </p>
+            </div>
+            <div className="mt-7 flex justify-end">
+              <button
+                type="button"
+                onClick={() => {
+                  setPrivacyModalOpen(false);
+                  privacyTriggerRef.current?.focus();
+                }}
+                className="rounded-full bg-[#101A2C] hover:bg-[#1B2942] text-white text-sm font-semibold px-6 py-2.5 min-h-[42px] transition-colors"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
