@@ -1,4 +1,5 @@
 import { Layout } from './components/Layout';
+import { LoadingScreen } from './components/LoadingScreen';
 import { HomePage } from './pages/HomePage';
 import { AboutPage } from './pages/AboutPage';
 import { ServicesPage } from './pages/ServicesPage';
@@ -6,6 +7,8 @@ import { ProjectsPage } from './pages/ProjectsPage';
 import { ProcessPage } from './pages/ProcessPage';
 import { TeamPage } from './pages/TeamPage';
 import { ContactPage } from './pages/ContactPage';
+import { PrivacyPage } from './pages/PrivacyPage';
+import { TermsPage } from './pages/TermsPage';
 import { useRouter } from './utils/router';
 
 export default function App() {
@@ -24,7 +27,11 @@ export default function App() {
       case '/team':
         return <TeamPage onNavigate={navigate} />;
       case '/contact':
-        return <ContactPage search={search} />;
+        return <ContactPage search={search} onNavigate={navigate} />;
+      case '/privacy':
+        return <PrivacyPage onNavigate={navigate} />;
+      case '/terms':
+        return <TermsPage onNavigate={navigate} />;
       case '/':
       default:
         return <HomePage onNavigate={navigate} />;
@@ -32,8 +39,11 @@ export default function App() {
   };
 
   return (
-    <Layout currentPath={path} onNavigate={navigate}>
-      {renderPage()}
-    </Layout>
+    <>
+      <LoadingScreen />
+      <Layout currentPath={path} onNavigate={navigate}>
+        {renderPage()}
+      </Layout>
+    </>
   );
 }

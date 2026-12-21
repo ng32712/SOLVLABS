@@ -13,7 +13,9 @@ export type RoutePath =
   | '/projects'
   | '/our-process'
   | '/team'
-  | '/contact';
+  | '/contact'
+  | '/privacy'
+  | '/terms';
 
 export interface RouteMeta {
   path: RoutePath;
@@ -110,6 +112,28 @@ export function formatCopyrightYear(currentYear: number): string {
     ? `${COMPANY_INFO.launchYear}–${currentYear}`
     : String(currentYear);
 }
+
+export const LEGAL_ROUTES: RouteMeta[] = [
+  {
+    path: '/privacy',
+    label: 'Privacy',
+    title: 'Privacy Policy (Starter Draft) — SOLVLABS',
+    description:
+      'Starter draft privacy policy for the SOLVLABS website preview explaining how information is handled before a production backend is connected.',
+  },
+  {
+    path: '/terms',
+    label: 'Terms',
+    title: 'Terms of Use (Starter Draft) — SOLVLABS',
+    description:
+      'Starter draft terms of use for the SOLVLABS website preview covering general usage, illustrative examples, and intellectual property.',
+  },
+];
+
+export const LEGAL_LINKS: { label: string; href: RoutePath }[] = [
+  { label: 'Privacy', href: '/privacy' },
+  { label: 'Terms', href: '/terms' },
+];
 
 export const ROUTES: RouteMeta[] = [
   {

@@ -36,19 +36,19 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
       {/* Page Hero */}
       <section
         aria-labelledby="about-heading"
-        className="pt-14 pb-16 sm:pt-20 sm:pb-20 border-b border-[#E4E8F0] bg-[#F8F9FC]"
+        className="relative overflow-hidden pt-14 pb-16 sm:pt-20 sm:pb-20 border-b border-[#E4E8F0] bg-[#F8F9FC]"
       >
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
+        <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
           <div className="relative max-w-3xl mx-auto text-center">
             <SparkleStar
-              color="#3568F5"
+              color="#20B486"
               className="hidden sm:block absolute -top-4 -right-6 w-11 h-11 pointer-events-none opacity-85"
             />
             <AsteriskBurst
-              color="#3568F5"
+              color="#20B486"
               className="hidden sm:block absolute bottom-2 -left-10 w-8 h-8 pointer-events-none opacity-80"
             />
-            <p className="text-xs font-semibold tracking-[0.1em] uppercase text-[#3568F5] mb-5">
+            <p className="text-xs font-semibold tracking-[0.1em] uppercase text-[#0F7659] mb-5">
               {COMPANY_INFO.category}
             </p>
             <h1
@@ -71,12 +71,12 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
       {/* Who We Are */}
       <section
         aria-labelledby="who-we-are-heading"
-        className="py-16 sm:py-24 bg-white border-b border-[#E4E8F0]"
+        className="relative overflow-hidden py-16 sm:py-24 bg-white border-b border-[#E4E8F0]"
       >
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
+        <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-4">
-              <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#3568F5] mb-3">
+              <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#0F7659] mb-3">
                 Purpose
               </p>
               <h2
@@ -111,29 +111,33 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
       {/* Vision & Mission */}
       <section
         aria-labelledby="vision-mission-heading"
-        className="py-16 sm:py-24 bg-[#EAF0FF]/65"
+        className="py-16 sm:py-24 bg-[#E6F7F1]/65"
       >
         <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
           <h2 id="vision-mission-heading" className="sr-only">
             Vision and Mission
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <article className="bg-white rounded-3xl p-8 sm:p-10 border border-[#DCE5F7]">
-              <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#3568F5] mb-4">
-                Vision
-              </p>
-              <p className="font-display font-semibold text-[#101A2C] text-2xl sm:text-[26px] leading-[1.3] tracking-[-0.02em]">
-                {COMPANY_INFO.vision}
-              </p>
+            <article className="bg-white rounded-3xl p-8 sm:p-10 border border-[#C8EADF]">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#0F7659] mb-4">
+                  Vision
+                </p>
+                <p className="font-display font-semibold text-[#101A2C] text-2xl sm:text-[26px] leading-[1.3] tracking-[-0.02em]">
+                  {COMPANY_INFO.vision}
+                </p>
+              </div>
             </article>
 
-            <article className="bg-[#101A2C] text-white rounded-3xl p-8 sm:p-10">
-              <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#93B4FF] mb-4">
-                Mission
-              </p>
-              <p className="font-display font-semibold text-white text-2xl sm:text-[26px] leading-[1.3] tracking-[-0.02em]">
-                {COMPANY_INFO.mission}
-              </p>
+            <article className="relative overflow-hidden bg-[#101A2C] text-white rounded-3xl p-8 sm:p-10">
+              <div className="relative z-10">
+                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#6EE7C4] mb-4">
+                  Mission
+                </p>
+                <p className="font-display font-semibold text-white text-2xl sm:text-[26px] leading-[1.3] tracking-[-0.02em]">
+                  {COMPANY_INFO.mission}
+                </p>
+              </div>
             </article>
           </div>
         </div>
@@ -147,7 +151,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
         <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#3568F5] mb-3">
+              <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#0F7659] mb-3">
                 Direction
               </p>
               <h2
@@ -168,7 +172,7 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
                   key={objective}
                   className="py-5 flex items-start gap-4 sm:gap-5"
                 >
-                  <span className="w-8 h-8 rounded-full bg-[#EAF0FF] text-[#3568F5] flex items-center justify-center shrink-0 mt-0.5">
+                  <span className="w-8 h-8 rounded-full bg-[#E6F7F1] text-[#0F7659] flex items-center justify-center shrink-0 mt-0.5">
                     <Check className="w-4 h-4 stroke-[2.5]" aria-hidden="true" />
                   </span>
                   <div className="flex-1 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -192,11 +196,11 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
       {/* Values */}
       <section
         aria-labelledby="values-heading"
-        className="py-16 sm:py-24 bg-[#F8F9FC]"
+        className="relative overflow-hidden py-16 sm:py-24 bg-[#F8F9FC]"
       >
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
+        <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
           <div className="max-w-2xl mb-12">
-            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#3568F5] mb-3">
+            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#0F7659] mb-3">
               Principles
             </p>
             <h2
@@ -216,34 +220,34 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
                 idx === 1
                   ? 'studio-card-featured'
                   : idx === 2
-                  ? 'studio-card-mint'
+                  ? 'studio-card-blue'
                   : idx === 3
-                  ? 'studio-card-yellow'
+                  ? 'studio-card-teal-soft'
                   : idx === 4
-                  ? 'studio-card-coral'
+                  ? 'studio-card-navy'
                   : 'bg-white border-[1.75px] border-[#101A2C]';
-              const isBlue = idx === 1;
+              const isDarkCard = idx === 2 || idx === 4;
               return (
                 <ScrollReveal key={value.title} variant="up" delayMs={idx * 65}>
-                  <article className={`h-full rounded-3xl p-7 ${cardClass}`}>
+                  <article className={`relative overflow-hidden h-full rounded-3xl p-7 ${cardClass}`}>
                     <span
                       aria-hidden="true"
-                      className={`inline-block text-xs font-bold tabular-nums mb-4 ${
-                        isBlue ? 'text-[#EAF0FF]' : 'text-[#101A2C]'
+                      className={`relative z-10 inline-block text-xs font-bold tabular-nums mb-4 pt-1 ${
+                        isDarkCard ? 'text-white/90' : 'text-[#101A2C]'
                       }`}
                     >
                       0{idx + 1}
                     </span>
                     <h3
                       className={`font-display font-bold text-xl tracking-[-0.02em] mb-2.5 ${
-                        isBlue ? 'text-white' : 'text-[#101A2C]'
+                        isDarkCard ? 'text-white' : 'text-[#101A2C]'
                       }`}
                     >
                       {value.title}
                     </h3>
                     <p
                       className={`text-[15px] leading-[1.6] ${
-                        isBlue ? 'text-[#EAF0FF]' : 'text-[#101A2C]/80'
+                        isDarkCard ? 'text-white/90' : 'text-[#101A2C]/80'
                       }`}
                     >
                       {value.explanation}
@@ -269,14 +273,14 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
               <a
                 href="/services"
                 onClick={(e) => go(e, '/services')}
-                className="inline-flex items-center justify-center rounded-full bg-[#F8F9FC] hover:bg-[#EAF0FF] border border-[#D5DCE8] text-[#101A2C] text-sm font-semibold px-5 py-3 min-h-[44px] transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center rounded-full bg-[#F8F9FC] hover:bg-[#E6F7F1] border border-[#D5DCE8] text-[#101A2C] text-sm font-semibold px-5 py-3 min-h-[44px] transition-colors whitespace-nowrap"
               >
                 Explore Services
               </a>
               <a
                 href="/contact"
                 onClick={(e) => go(e, '/contact')}
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#3568F5] hover:bg-[#2756DC] text-white text-sm font-semibold px-6 py-3 min-h-[44px] transition-colors whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#20B486] hover:bg-[#29C494] text-[#101A2C] text-sm font-semibold px-6 py-3 min-h-[44px] transition-colors whitespace-nowrap"
               >
                 Discuss a Project
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />

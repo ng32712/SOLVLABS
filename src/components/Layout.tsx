@@ -4,9 +4,12 @@ import {
   COMPANY_INFO,
   CONTACT_DETAILS,
   formatCopyrightYear,
+  LEGAL_LINKS,
   ROUTES,
+  SERVICES,
   type RoutePath,
 } from '../data/siteContent';
+import { PageBackgroundPattern } from './GeometricPattern';
 
 interface LayoutProps {
   currentPath: RoutePath;
@@ -65,6 +68,21 @@ export function Layout({ currentPath, onNavigate, children }: LayoutProps) {
     setMobileMenuOpen(false);
   }, [currentPath]);
 
+  // Close mobile menu automatically when viewport grows to desktop width
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(min-width: 1024px)');
+    const handleResize = (event: MediaQueryListEvent) => {
+      if (event.matches) {
+        setMobileMenuOpen(false);
+      }
+    };
+    if (mediaQuery.matches && mobileMenuOpen) {
+      setMobileMenuOpen(false);
+    }
+    mediaQuery.addEventListener('change', handleResize);
+    return () => mediaQuery.removeEventListener('change', handleResize);
+  }, [mobileMenuOpen]);
+
   useEffect(() => {
     if (!mobileMenuOpen) return;
 
@@ -113,27 +131,29 @@ export function Layout({ currentPath, onNavigate, children }: LayoutProps) {
     CONTACT_DETAILS.socialLinks.length > 0;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F9FC] text-[#101A2C]">
+    <div className="relative min-h-screen flex flex-col overflow-x-clip bg-[#F8F9FC] text-[#101A2C]">
       {/* Skip link for keyboard navigation */}
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2.5 focus:rounded-full focus:bg-[#101A2C] focus:text-white focus:text-sm focus:font-medium focus:shadow-lg"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2.5 focus:rounded-full focus:bg-[#101A2C] focus:text-white focus:text-sm focus:font-medium focus:shadow-lg"
       >
         Skip to main content
       </a>
 
-      {/* Signature Centered-Wordmark Studio Header */}
+      {/* Signature Centered-Wordmark Studio Header (no fixed children inside backdrop-blur!) */}
       <header
-        className={`sticky top-0 z-40 transition-colors duration-200 ${
-          isScrolled ? 'bg-white/95 backdrop-blur-md' : 'bg-[#F8F9FC]/95 backdrop-blur-sm'
+        className={`sticky top-0 z-50 transition-colors duration-200 ${
+          isScrolled || mobileMenuOpen
+            ? 'bg-white/95 backdrop-blur-md'
+            : 'bg-[#F8F9FC]/95 backdrop-blur-sm'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
-          <div className="h-[74px] flex items-center justify-between lg:grid lg:grid-cols-12 gap-4 border-b border-[#D8DFEC]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-10">
+          <div className="h-[74px] flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] gap-4 border-b border-[#D8DFEC]">
             {/* Left nav links (desktop) */}
             <nav
               aria-label="Primary navigation left"
-              className="hidden lg:flex lg:col-span-5 items-center gap-6"
+              className="hidden lg:flex items-center gap-5 xl:gap-6 min-w-0"
             >
               {leftRoutes.map((route) => {
                 const isActive = currentPath === route.path;
@@ -143,7 +163,7 @@ export function Layout({ currentPath, onNavigate, children }: LayoutProps) {
                     href={route.path}
                     onClick={(e) => handleLinkClick(e, route.path)}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`nav-underline text-sm font-medium whitespace-nowrap shrink-0 py-1 transition-colors ${
+                    className={`nav-underline text-[13.5px] xl:text-sm font-medium whitespace-nowrap shrink-0 py-1 transition-colors ${
                       isActive
                         ? 'text-[#101A2C] font-semibold'
                         : 'text-[#667085] hover:text-[#101A2C]'
@@ -155,23 +175,23 @@ export function Layout({ currentPath, onNavigate, children }: LayoutProps) {
               })}
             </nav>
 
-            {/* Centered Brand Wordmark */}
-            <div className="lg:col-span-2 flex lg:justify-center">
+            {/* Brand Wordmark (left on mobile/tablet, centered on desktop) */}
+            <div className="flex lg:justify-center shrink-0">
               <a
                 href="/"
                 onClick={(e) => handleLinkClick(e, '/')}
-                className="font-display font-bold text-[22px] tracking-[-0.035em] text-[#101A2C] whitespace-nowrap shrink-0 hover:text-[#3568F5] transition-colors"
+                className="font-display font-bold text-[21px] sm:text-[22px] tracking-[-0.035em] text-[#101A2C] whitespace-nowrap shrink-0 hover:text-[#20B486] transition-colors py-1"
                 aria-label="SOLVLABS home"
               >
                 {COMPANY_INFO.name}
               </a>
             </div>
 
-            {/* Right nav links + Outlined pill CTA */}
-            <div className="lg:col-span-5 flex items-center justify-end gap-5">
+            {/* Right nav links + Outlined pill CTA + Mobile Menu Trigger */}
+            <div className="flex items-center justify-end gap-3 lg:gap-4 xl:gap-5 shrink-0">
               <nav
                 aria-label="Primary navigation right"
-                className="hidden lg:flex items-center gap-6"
+                className="hidden lg:flex items-center gap-5 xl:gap-6"
               >
                 {rightRoutes.map((route) => {
                   const isActive = currentPath === route.path;
@@ -181,7 +201,7 @@ export function Layout({ currentPath, onNavigate, children }: LayoutProps) {
                       href={route.path}
                       onClick={(e) => handleLinkClick(e, route.path)}
                       aria-current={isActive ? 'page' : undefined}
-                      className={`nav-underline text-sm font-medium whitespace-nowrap shrink-0 py-1 transition-colors ${
+                      className={`nav-underline text-[13.5px] xl:text-sm font-medium whitespace-nowrap shrink-0 py-1 transition-colors ${
                         isActive
                           ? 'text-[#101A2C] font-semibold'
                           : 'text-[#667085] hover:text-[#101A2C]'
@@ -191,20 +211,17 @@ export function Layout({ currentPath, onNavigate, children }: LayoutProps) {
                     </a>
                   );
                 })}
-                <a
-                  href="/contact"
-                  onClick={(e) => handleLinkClick(e, '/contact')}
-                  aria-current={currentPath === '/contact' ? 'page' : undefined}
-                  className="hidden xl:inline-flex nav-underline text-sm font-medium whitespace-nowrap shrink-0 py-1 text-[#667085] hover:text-[#101A2C] transition-colors"
-                >
-                  Contact
-                </a>
               </nav>
 
               <a
                 href="/contact"
                 onClick={(e) => handleLinkClick(e, '/contact')}
-                className="hidden sm:inline-flex items-center justify-center gap-1.5 rounded-full border-[1.5px] border-[#3568F5] bg-white hover:bg-[#3568F5] text-[#101A2C] hover:text-white text-sm font-semibold px-4.5 py-2 min-h-[40px] whitespace-nowrap shrink-0 transition-colors"
+                aria-current={currentPath === '/contact' ? 'page' : undefined}
+                className={`hidden sm:inline-flex items-center justify-center gap-1.5 rounded-full border-[1.5px] text-[13.5px] xl:text-sm font-semibold px-4 xl:px-4.5 py-2 min-h-[40px] whitespace-nowrap shrink-0 transition-colors ${
+                  currentPath === '/contact'
+                    ? 'border-[#20B486] bg-[#20B486] text-[#101A2C]'
+                    : 'border-[#20B486] bg-white hover:bg-[#20B486] text-[#101A2C] hover:border-[#101A2C]'
+                }`}
               >
                 Discuss a Project
                 <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -217,7 +234,7 @@ export function Layout({ currentPath, onNavigate, children }: LayoutProps) {
                 aria-expanded={mobileMenuOpen}
                 aria-controls="mobile-navigation"
                 aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
-                className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-full border-[1.5px] border-[#101A2C] bg-white text-[#101A2C] hover:border-[#3568F5] hover:text-[#3568F5] transition-colors"
+                className="lg:hidden relative z-50 inline-flex items-center justify-center w-11 h-11 rounded-full border-[1.5px] border-[#101A2C] bg-white text-[#101A2C] hover:border-[#20B486] hover:text-[#20B486] active:scale-95 transition-all cursor-pointer touch-manipulation shrink-0"
               >
                 {mobileMenuOpen ? (
                   <X className="w-5 h-5" aria-hidden="true" />
@@ -228,16 +245,34 @@ export function Layout({ currentPath, onNavigate, children }: LayoutProps) {
             </div>
           </div>
         </div>
+      </header>
 
-        {/* Accessible Mobile Menu Drawer */}
-        {mobileMenuOpen && (
+      {/* Accessible Mobile Menu Drawer (rendered OUTSIDE header to avoid backdrop-blur fixed-positioning bug) */}
+      {mobileMenuOpen && (
+        <div
+          className="lg:hidden fixed inset-x-0 top-[74px] bottom-0 z-40 flex flex-col"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Site navigation menu"
+        >
+          {/* Tap-to-close backdrop */}
+          <button
+            type="button"
+            aria-label="Close navigation menu"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              menuButtonRef.current?.focus();
+            }}
+            className="fixed inset-0 top-[74px] bg-[#101A2C]/35 backdrop-blur-[2px] cursor-default"
+          />
+
           <div
             id="mobile-navigation"
-            className="lg:hidden fixed inset-x-0 top-[74px] bottom-0 z-40 bg-[#F8F9FC] border-t border-[#D8DFEC] overflow-y-auto"
+            className="relative z-10 w-full max-h-[calc(100dvh-74px)] bg-[#F8F9FC] border-b border-[#D8DFEC] overflow-y-auto overflow-x-hidden shadow-2xl"
           >
             <nav
               aria-label="Mobile navigation"
-              className="px-5 py-6 flex flex-col gap-2"
+              className="relative z-10 px-4 sm:px-8 py-5 flex flex-col gap-2"
             >
               {ROUTES.map((route) => {
                 const isActive = currentPath === route.path;
@@ -249,14 +284,14 @@ export function Layout({ currentPath, onNavigate, children }: LayoutProps) {
                     aria-current={isActive ? 'page' : undefined}
                     className={`flex items-center justify-between px-5 py-3.5 min-h-[50px] rounded-2xl border-[1.5px] text-base font-semibold transition-colors ${
                       isActive
-                        ? 'bg-[#3568F5] border-[#3568F5] text-white'
-                        : 'bg-white border-[#D8DFEC] text-[#101A2C] hover:border-[#101A2C]'
+                        ? 'bg-[#20B486] border-[#101A2C] text-[#101A2C]'
+                        : 'bg-white border-[#D8DFEC] text-[#101A2C] hover:border-[#101A2C] active:bg-[#E6F7F1]'
                     }`}
                   >
                     <span>{route.label}</span>
                     <ArrowUpRight
-                      className={`w-4 h-4 ${
-                        isActive ? 'text-white' : 'text-[#3568F5]'
+                      className={`w-4 h-4 shrink-0 ${
+                        isActive ? 'text-[#101A2C]' : 'text-[#0F7659]'
                       }`}
                       aria-hidden="true"
                     />
@@ -264,62 +299,111 @@ export function Layout({ currentPath, onNavigate, children }: LayoutProps) {
                 );
               })}
 
-              <div className="pt-4 mt-2">
+              <div className="pt-3 mt-1">
                 <a
                   href="/contact"
                   onClick={(e) => handleLinkClick(e, '/contact')}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-full border-[1.5px] border-[#101A2C] bg-[#101A2C] hover:bg-[#3568F5] hover:border-[#3568F5] text-white text-base font-semibold px-6 py-3.5 min-h-[50px] transition-colors"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-full border-[1.5px] border-[#101A2C] bg-[#101A2C] hover:bg-[#20B486] hover:border-[#101A2C] hover:text-[#101A2C] text-white text-base font-semibold px-6 py-3.5 min-h-[50px] transition-colors"
                 >
                   Discuss a Project
-                  <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                  <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
                 </a>
               </div>
             </nav>
           </div>
-        )}
-      </header>
+        </div>
+      )}
 
       {/* Main Content */}
-      <main id="main-content" className="flex-1">
+      <main id="main-content" className="relative flex-1">
         {children}
       </main>
 
-      {/* Minimal, Clean Studio Footer */}
-      <footer className="bg-[#101A2C] text-white mt-auto">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-14 sm:py-16">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/15">
-            <div className="md:col-span-5">
+      {/* Full-Width Deep Navy Footer */}
+      <footer className="relative overflow-hidden bg-[#101A2C] text-white mt-auto">
+        <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 pt-12 pb-10 sm:pt-14 sm:pb-12">
+          {/* Brighter electric-blue accent CTA strip inside the footer */}
+          <div className="relative overflow-hidden rounded-2xl bg-[#3568F5] text-white px-6 py-6 sm:px-8 sm:py-7 mb-12 sm:mb-14 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+            <div className="relative z-10">
+              <p className="font-display font-bold text-lg sm:text-xl tracking-[-0.02em] text-white">
+                Ready to simplify an operational workflow?
+              </p>
+              <p className="text-sm text-white/90 mt-1">
+                Tell us what is slowing your team down and explore practical digital options.
+              </p>
+            </div>
+            <a
+              href="/contact"
+              onClick={(e) => handleLinkClick(e, '/contact')}
+              className="relative z-10 group inline-flex items-center justify-center gap-2 rounded-full bg-white hover:bg-[#E6F7F1] text-[#101A2C] text-sm font-semibold px-5 py-3 min-h-[44px] transition-colors whitespace-nowrap shrink-0"
+            >
+              <span>Discuss a Project</span>
+              <ArrowUpRight
+                className="w-4 h-4 text-[#0F7659] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                aria-hidden="true"
+              />
+            </a>
+          </div>
+
+          {/* Balanced 4-column layout (stacks cleanly on mobile) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 pb-12 border-b border-white/12">
+            {/* Column 1: Wordmark + Description */}
+            <div className="sm:col-span-2 lg:col-span-4">
               <a
                 href="/"
                 onClick={(e) => handleLinkClick(e, '/')}
-                className="font-display font-bold text-2xl tracking-[-0.03em] text-white inline-block mb-3"
+                className="inline-flex items-center gap-2.5 mb-4 group"
+                aria-label="SOLVLABS home"
               >
-                {COMPANY_INFO.name}
+                <svg
+                  width="24"
+                  height="26"
+                  viewBox="0 0 36 38"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  aria-hidden="true"
+                  className="shrink-0"
+                >
+                  <path
+                    d="M9.5 24.5H26.5L29.1 29.3C29.4 29.9 29 30.6 28.3 30.6H7.7C7 30.6 6.6 29.9 6.9 29.3L9.5 24.5Z"
+                    fill="#20B486"
+                  />
+                  <path
+                    d="M12.5 5.5H23.5M14.5 5.5V14.2L5.6 29.2C4.7 30.7 5.8 32.6 7.5 32.6H28.5C30.2 32.6 31.3 30.7 30.4 29.2L21.5 14.2V5.5"
+                    stroke="#F8F9FC"
+                    strokeWidth="2.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M11.6 19.5H17.8L20.8 24.5"
+                    stroke="#F8F9FC"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                <span className="font-wordmark font-semibold text-xl tracking-[0.06em] text-[#F8F9FC] group-hover:text-[#6EE7C4] transition-colors">
+                  {COMPANY_INFO.name}
+                </span>
               </a>
-              <p className="text-[#CBD5E1] text-[15px] leading-relaxed max-w-md mb-6">
+              <p className="text-[#CBD5E1] text-[15px] leading-relaxed max-w-sm">
                 {COMPANY_INFO.description}
               </p>
-              <a
-                href="/contact"
-                onClick={(e) => handleLinkClick(e, '/contact')}
-                className="inline-flex items-center gap-2 rounded-full bg-[#3568F5] hover:bg-[#2756DC] text-white text-sm font-semibold px-5 py-2.5 min-h-[42px] transition-colors"
-              >
-                Discuss a Project
-                <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-              </a>
             </div>
 
-            <div className="md:col-span-3 md:col-start-7">
-              <h2 className="font-sans text-xs font-semibold uppercase tracking-[0.08em] text-[#94A3B8] mb-4">
+            {/* Column 2: Pages */}
+            <div className="lg:col-span-2">
+              <h2 className="font-sans text-xs font-semibold uppercase tracking-[0.08em] text-[#6EE7C4] mb-4">
                 Pages
               </h2>
-              <ul className="grid grid-cols-2 md:grid-cols-1 gap-x-4 gap-y-2.5">
-                {ROUTES.map((route) => (
+              <ul className="space-y-2">
+                {ROUTES.filter((r) => r.path !== '/').map((route) => (
                   <li key={route.path}>
                     <a
                       href={route.path}
                       onClick={(e) => handleLinkClick(e, route.path)}
-                      className="text-sm text-[#E2E8F0] hover:text-white transition-colors"
+                      className="inline-flex items-center min-h-[32px] text-sm text-[#E2E8F0] hover:text-white transition-colors"
                     >
                       {route.label}
                     </a>
@@ -328,8 +412,31 @@ export function Layout({ currentPath, onNavigate, children }: LayoutProps) {
               </ul>
             </div>
 
-            <div className="md:col-span-3">
-              <h2 className="font-sans text-xs font-semibold uppercase tracking-[0.08em] text-[#94A3B8] mb-4">
+            {/* Column 3: Four Service Areas */}
+            <div className="lg:col-span-3">
+              <h2 className="font-sans text-xs font-semibold uppercase tracking-[0.08em] text-[#6EE7C4] mb-4">
+                Services
+              </h2>
+              <ul className="space-y-2">
+                {SERVICES.map((service) => (
+                  <li key={service.id}>
+                    <a
+                      href={`/services#${service.id}`}
+                      onClick={(e) =>
+                        handleLinkClick(e, `/services#${service.id}`)
+                      }
+                      className="inline-flex items-center min-h-[32px] text-sm text-[#E2E8F0] hover:text-white transition-colors"
+                    >
+                      {service.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Column 4: Verified Contact / Channels */}
+            <div className="sm:col-span-2 lg:col-span-3">
+              <h2 className="font-sans text-xs font-semibold uppercase tracking-[0.08em] text-[#6EE7C4] mb-4">
                 Contact &amp; Channels
               </h2>
               {hasContactDetails ? (
@@ -343,7 +450,7 @@ export function Layout({ currentPath, onNavigate, children }: LayoutProps) {
                         <li key={social.label}>
                           <a
                             href={social.href}
-                            className="hover:text-white underline underline-offset-4"
+                            className="inline-flex items-center min-h-[32px] hover:text-white underline underline-offset-4"
                           >
                             {social.label}
                           </a>
@@ -354,12 +461,12 @@ export function Layout({ currentPath, onNavigate, children }: LayoutProps) {
                 </div>
               ) : (
                 <p className="text-sm text-[#CBD5E1] leading-relaxed">
-                  Approved contact and social details will appear here when
+                  Verified contact and social details will appear here when
                   supplied. Visit the{' '}
                   <a
                     href="/contact"
                     onClick={(e) => handleLinkClick(e, '/contact')}
-                    className="text-[#93B4FF] hover:text-white underline underline-offset-4"
+                    className="text-[#6EE7C4] hover:text-white underline underline-offset-4 transition-colors"
                   >
                     Contact page
                   </a>{' '}
@@ -369,17 +476,35 @@ export function Layout({ currentPath, onNavigate, children }: LayoutProps) {
             </div>
           </div>
 
-          <div className="pt-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-sm text-[#94A3B8]">
+          {/* Bottom Copyright & Conditional Legal Links */}
+          <div className="pt-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm text-[#94A3B8]">
             <p className="tabular-nums">
               &copy; {formatCopyrightYear(currentYear)} {COMPANY_INFO.name}. All
               rights reserved.
             </p>
-            <p className="tabular-nums">
-              {COMPANY_INFO.name} <span aria-hidden="true">·</span> {currentYear}
-            </p>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              {LEGAL_LINKS.length > 0 &&
+                LEGAL_LINKS.map((item) => (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    onClick={(e) => handleLinkClick(e, item.href)}
+                    className="text-[#CBD5E1] hover:text-white transition-colors"
+                  >
+                    {item.label}
+                  </a>
+                ))}
+              <p className="tabular-nums">
+                {COMPANY_INFO.name} <span aria-hidden="true">·</span>{' '}
+                {currentYear}
+              </p>
+            </div>
           </div>
         </div>
       </footer>
+
+      {/* Image 1: Page background pattern touching the very top (0px) and very bottom at 6% visibility */}
+      <PageBackgroundPattern opacity={0.06} className="z-[55]" />
     </div>
   );
 }

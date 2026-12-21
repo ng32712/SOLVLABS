@@ -23,64 +23,64 @@ interface ProcessPageProps {
 
 const STEP_THEMES = [
   {
-    bg: 'bg-[#52D6B2]',
+    bg: 'bg-[#E6F7F1]',
     text: 'text-[#101A2C]',
     subtext: 'text-[#101A2C]/80',
     iconBg: 'bg-white',
-    iconColor: 'text-[#101A2C]',
-    connector: 'bg-[#52D6B2]',
+    iconColor: 'text-[#0F7659]',
+    connector: 'bg-[#E6F7F1]',
     Icon: Compass,
   },
   {
-    bg: 'bg-[#FFD84D]',
-    text: 'text-[#101A2C]',
-    subtext: 'text-[#101A2C]/80',
-    iconBg: 'bg-white',
-    iconColor: 'text-[#101A2C]',
-    connector: 'bg-[#FFD84D]',
-    Icon: Search,
-  },
-  {
-    bg: 'bg-[#3568F5]',
-    text: 'text-white',
-    subtext: 'text-[#EAF0FF]',
-    iconBg: 'bg-white',
-    iconColor: 'text-[#3568F5]',
-    connector: 'bg-[#3568F5]',
-    Icon: GitBranch,
-  },
-  {
-    bg: 'bg-[#FF6B5E]',
+    bg: 'bg-[#20B486]',
     text: 'text-[#101A2C]',
     subtext: 'text-[#101A2C]/85',
     iconBg: 'bg-white',
     iconColor: 'text-[#101A2C]',
-    connector: 'bg-[#FF6B5E]',
+    connector: 'bg-[#20B486]',
+    Icon: Search,
+  },
+  {
+    bg: 'bg-[#EDF2FF]',
+    text: 'text-[#101A2C]',
+    subtext: 'text-[#101A2C]/80',
+    iconBg: 'bg-white',
+    iconColor: 'text-[#1D4ED8]',
+    connector: 'bg-[#EDF2FF]',
+    Icon: GitBranch,
+  },
+  {
+    bg: 'bg-[#3568F5]',
+    text: 'text-white',
+    subtext: 'text-white/90',
+    iconBg: 'bg-white',
+    iconColor: 'text-[#3568F5]',
+    connector: 'bg-[#3568F5]',
     Icon: Layers,
   },
   {
-    bg: 'bg-[#52D6B2]',
+    bg: 'bg-[#E6F7F1]',
     text: 'text-[#101A2C]',
     subtext: 'text-[#101A2C]/80',
     iconBg: 'bg-white',
-    iconColor: 'text-[#101A2C]',
-    connector: 'bg-[#52D6B2]',
+    iconColor: 'text-[#0F7659]',
+    connector: 'bg-[#E6F7F1]',
     Icon: ShieldCheck,
   },
   {
-    bg: 'bg-[#FFD84D]',
+    bg: 'bg-[#20B486]',
     text: 'text-[#101A2C]',
-    subtext: 'text-[#101A2C]/80',
+    subtext: 'text-[#101A2C]/85',
     iconBg: 'bg-white',
     iconColor: 'text-[#101A2C]',
-    connector: 'bg-[#FFD84D]',
+    connector: 'bg-[#20B486]',
     Icon: Rocket,
   },
   {
     bg: 'bg-[#101A2C]',
     text: 'text-white',
     subtext: 'text-[#CBD5E1]',
-    iconBg: 'bg-[#EAF0FF]',
+    iconBg: 'bg-[#E6F7F1]',
     iconColor: 'text-[#101A2C]',
     connector: 'bg-[#101A2C]',
     Icon: Eye,
@@ -107,19 +107,19 @@ export function ProcessPage({ onNavigate }: ProcessPageProps) {
       {/* Page Hero */}
       <section
         aria-labelledby="process-heading"
-        className="pt-14 pb-16 sm:pt-20 sm:pb-20 border-b border-[#E4E8F0] bg-[#F8F9FC]"
+        className="relative overflow-hidden pt-14 pb-16 sm:pt-20 sm:pb-20 border-b border-[#E4E8F0] bg-[#F8F9FC]"
       >
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
+        <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
           <div className="relative max-w-3xl mx-auto text-center">
             <SparkleStar
-              color="#FFD84D"
+              color="#3568F5"
               className="hidden sm:block absolute -top-4 -right-6 w-12 h-12 pointer-events-none accent-float"
             />
             <AsteriskBurst
-              color="#52D6B2"
+              color="#20B486"
               className="hidden sm:block absolute bottom-2 -left-10 w-8 h-8 pointer-events-none accent-spin-slow"
             />
-            <p className="text-xs font-semibold tracking-[0.1em] uppercase text-[#3568F5] mb-5">
+            <p className="text-xs font-semibold tracking-[0.1em] uppercase text-[#0F7659] mb-5">
               Our Process
             </p>
             <h1
@@ -127,7 +127,7 @@ export function ProcessPage({ onNavigate }: ProcessPageProps) {
               className="font-display font-bold text-[#101A2C] text-[clamp(2.35rem,4.6vw,3.9rem)] leading-[1.06] tracking-[-0.035em] mb-6"
             >
               From problem to{' '}
-              <OvalHighlight className="border-[#52D6B2] bg-[#E3F9F2]">
+              <OvalHighlight className="border-[#20B486] bg-[#E6F7F1]">
                 software.
               </OvalHighlight>
             </h1>
@@ -191,8 +191,8 @@ export function ProcessPage({ onNavigate }: ProcessPageProps) {
       </section>
 
       {/* Stacked Colorful Workflow Blocks (adapted natively from reference style) */}
-      <section className="py-16 sm:py-24 bg-[#F8F9FC]">
-        <div className="max-w-4xl mx-auto px-5 sm:px-8">
+      <section className="relative overflow-hidden py-16 sm:py-24 bg-[#F8F9FC]">
+        <div className="relative z-10 max-w-4xl mx-auto px-5 sm:px-8">
           <ol className="flex flex-col items-center">
             {PROCESS_STEPS.map((step, idx) => {
               const theme = STEP_THEMES[idx % STEP_THEMES.length];
@@ -229,13 +229,13 @@ export function ProcessPage({ onNavigate }: ProcessPageProps) {
 
                       {/* Bold Rounded Colored Stage Block */}
                       <div
-                        className={`w-full rounded-[2rem] ${theme.bg} ${theme.text} border-[2px] border-[#101A2C] p-7 sm:py-8 ${
+                        className={`relative overflow-hidden w-full rounded-[2rem] ${theme.bg} ${theme.text} border-[2px] border-[#101A2C] p-7 sm:py-8 ${
                           isIconLeft
                             ? 'sm:pl-14 sm:pr-9'
                             : 'sm:pr-14 sm:pl-9'
                         } shadow-[0_16px_36px_-22px_rgba(16,26,44,0.3)] transition-transform duration-200 hover:-translate-y-1`}
                       >
-                        <div className="flex items-baseline gap-3 mb-2">
+                        <div className="relative z-10 flex items-baseline gap-3 mb-2 pt-1">
                           <span className="font-display font-bold text-3xl sm:text-4xl tabular-nums leading-none">
                             {idx + 1}.
                           </span>
@@ -269,8 +269,8 @@ export function ProcessPage({ onNavigate }: ProcessPageProps) {
 
           {/* CTA */}
           <ScrollReveal variant="scale" className="mt-16">
-            <div className="rounded-3xl bg-[#101A2C] text-white p-8 sm:p-12 flex flex-col md:flex-row md:items-center justify-between gap-6">
-              <div>
+            <div className="relative overflow-hidden rounded-3xl bg-[#101A2C] text-white p-8 sm:p-12 flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div className="relative z-10">
                 <h2 className="font-display font-bold text-white text-2xl sm:text-3xl tracking-[-0.025em] mb-2">
                   Ready to start with Discover?
                 </h2>
@@ -282,7 +282,7 @@ export function ProcessPage({ onNavigate }: ProcessPageProps) {
               <a
                 href="/contact"
                 onClick={(e) => go(e, '/contact')}
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#3568F5] hover:bg-[#FFD84D] hover:text-[#101A2C] text-white text-sm font-semibold px-7 py-3.5 min-h-[48px] transition-colors whitespace-nowrap shrink-0"
+                className="relative z-10 inline-flex items-center justify-center gap-2 rounded-full bg-[#20B486] hover:bg-[#3568F5] text-[#101A2C] hover:text-white text-sm font-semibold px-7 py-3.5 min-h-[48px] transition-colors whitespace-nowrap shrink-0"
               >
                 Discuss Your Project
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />

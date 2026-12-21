@@ -53,19 +53,19 @@ export function ProjectsPage({ onNavigate }: ProjectsPageProps) {
       {/* Page Hero */}
       <section
         aria-labelledby="projects-heading"
-        className="pt-14 pb-16 sm:pt-20 sm:pb-20 border-b border-[#E4E8F0] bg-[#F8F9FC]"
+        className="relative overflow-hidden pt-14 pb-16 sm:pt-20 sm:pb-20 border-b border-[#E4E8F0] bg-[#F8F9FC]"
       >
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
+        <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
           <div className="relative max-w-3xl mx-auto text-center">
             <SparkleStar
-              color="#3568F5"
+              color="#20B486"
               className="hidden sm:block absolute -top-4 -right-6 w-11 h-11 pointer-events-none opacity-85"
             />
             <AsteriskBurst
-              color="#3568F5"
+              color="#20B486"
               className="hidden sm:block absolute bottom-2 -left-10 w-8 h-8 pointer-events-none opacity-80"
             />
-            <p className="text-xs font-semibold tracking-[0.1em] uppercase text-[#3568F5] mb-5">
+            <p className="text-xs font-semibold tracking-[0.1em] uppercase text-[#0F7659] mb-5">
               {VERIFIED_PROJECTS.length > 0 ? 'Projects' : 'Solution Examples'}
             </p>
             <h1
@@ -90,8 +90,8 @@ export function ProjectsPage({ onNavigate }: ProjectsPageProps) {
       </section>
 
       {/* Portfolio Content */}
-      <section className="py-16 sm:py-24 bg-white">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
+      <section className="relative overflow-hidden py-16 sm:py-24 bg-white">
+        <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
           {VERIFIED_PROJECTS.length > 0 ? (
             <div className="space-y-12">
               {VERIFIED_PROJECTS.map((project) => (
@@ -100,7 +100,7 @@ export function ProjectsPage({ onNavigate }: ProjectsPageProps) {
                   className="editorial-card rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12"
                 >
                   {project.images[0] && (
-                    <div className="lg:col-span-5 bg-[#EAF0FF]">
+                    <div className="lg:col-span-5 bg-[#E6F7F1]">
                       <SafeImage
                         src={project.images[0].src}
                         alt={project.images[0].alt}
@@ -168,10 +168,10 @@ export function ProjectsPage({ onNavigate }: ProjectsPageProps) {
               <ScrollReveal variant="up">
                 <div
                   role="note"
-                  className="mb-10 rounded-2xl bg-[#EAF0FF] border border-[#C9D8FB] px-5 py-4 flex items-start gap-3.5 text-[#101A2C]"
+                  className="mb-10 rounded-2xl bg-[#E6F7F1] border border-[#B5E6D6] px-5 py-4 flex items-start gap-3.5 text-[#101A2C]"
                 >
                   <Info
-                    className="w-5 h-5 text-[#3568F5] shrink-0 mt-0.5"
+                    className="w-5 h-5 text-[#20B486] shrink-0 mt-0.5"
                     aria-hidden="true"
                   />
                   <p className="text-sm sm:text-[15px] leading-[1.55] text-[#1E293B]">
@@ -222,7 +222,7 @@ export function ProjectsPage({ onNavigate }: ProjectsPageProps) {
                     key={example.id}
                     className="editorial-card rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch bg-[#F8F9FC]"
                   >
-                    <div className="lg:col-span-5 bg-[#EAF0FF] overflow-hidden">
+                    <div className="lg:col-span-5 bg-[#E6F7F1] overflow-hidden">
                       <SafeImage
                         src={example.image}
                         alt={example.imageAlt}
@@ -247,7 +247,7 @@ export function ProjectsPage({ onNavigate }: ProjectsPageProps) {
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-5 border-t border-[#E4E8F0]">
                         <div>
-                          <h3 className="text-xs font-semibold uppercase tracking-[0.06em] text-[#3568F5] mb-2">
+                          <h3 className="text-xs font-semibold uppercase tracking-[0.06em] text-[#0F7659] mb-2">
                             Typical challenge
                           </h3>
                           <p className="text-sm text-[#667085] leading-[1.6]">
@@ -255,13 +255,13 @@ export function ProjectsPage({ onNavigate }: ProjectsPageProps) {
                           </p>
                         </div>
                         <div>
-                          <h3 className="text-xs font-semibold uppercase tracking-[0.06em] text-[#3568F5] mb-2">
+                          <h3 className="text-xs font-semibold uppercase tracking-[0.06em] text-[#0F7659] mb-2">
                             Example capabilities
                           </h3>
                           <ul className="space-y-1.5 text-sm text-[#475467]">
                             {example.exampleCapabilities.map((cap) => (
                               <li key={cap} className="flex items-start gap-2">
-                                <span aria-hidden="true" className="text-[#3568F5]">
+                                <span aria-hidden="true" className="text-[#20B486]">
                                   ·
                                 </span>
                                 <span>{cap}</span>
@@ -278,8 +278,8 @@ export function ProjectsPage({ onNavigate }: ProjectsPageProps) {
           )}
 
           {/* CTA */}
-          <div className="mt-16 rounded-3xl bg-[#101A2C] text-white p-8 sm:p-12 flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div>
+          <div className="relative overflow-hidden mt-16 rounded-3xl bg-[#101A2C] text-white p-8 sm:p-12 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="relative z-10">
               <h2 className="font-display font-bold text-white text-2xl sm:text-3xl tracking-[-0.025em] mb-2">
                 Have a similar challenge in mind?
               </h2>
@@ -291,7 +291,7 @@ export function ProjectsPage({ onNavigate }: ProjectsPageProps) {
             <a
               href="/contact"
               onClick={(e) => go(e, '/contact')}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#3568F5] hover:bg-[#2756DC] text-white text-sm font-semibold px-7 py-3.5 min-h-[48px] transition-colors whitespace-nowrap shrink-0"
+              className="relative z-10 inline-flex items-center justify-center gap-2 rounded-full bg-[#20B486] hover:bg-[#29C494] text-[#101A2C] text-sm font-semibold px-7 py-3.5 min-h-[48px] transition-colors whitespace-nowrap shrink-0"
             >
               Discuss a Project
               <ArrowRight className="w-4 h-4" aria-hidden="true" />

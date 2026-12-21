@@ -32,19 +32,19 @@ export function ServicesPage({ onNavigate }: ServicesPageProps) {
       {/* Page Hero */}
       <section
         aria-labelledby="services-heading"
-        className="pt-14 pb-16 sm:pt-20 sm:pb-20 border-b border-[#E4E8F0] bg-[#F8F9FC]"
+        className="relative overflow-hidden pt-14 pb-16 sm:pt-20 sm:pb-20 border-b border-[#E4E8F0] bg-[#F8F9FC]"
       >
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
+        <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
           <div className="relative max-w-3xl mx-auto text-center">
             <SparkleStar
-              color="#3568F5"
+              color="#20B486"
               className="hidden sm:block absolute -top-4 -right-6 w-11 h-11 pointer-events-none opacity-85"
             />
             <AsteriskBurst
-              color="#3568F5"
+              color="#20B486"
               className="hidden sm:block absolute bottom-10 -left-10 w-8 h-8 pointer-events-none opacity-80"
             />
-            <p className="text-xs font-semibold tracking-[0.1em] uppercase text-[#3568F5] mb-5">
+            <p className="text-xs font-semibold tracking-[0.1em] uppercase text-[#0F7659] mb-5">
               Services
             </p>
             <h1
@@ -79,7 +79,7 @@ export function ServicesPage({ onNavigate }: ServicesPageProps) {
                       el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
                     }
                   }}
-                  className="inline-flex items-center rounded-full bg-white hover:bg-[#3568F5] hover:text-white hover:border-[#3568F5] border-[1.5px] border-[#101A2C] text-[#101A2C] text-sm font-semibold px-4 py-2 min-h-[40px] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center rounded-full bg-white hover:bg-[#20B486] hover:text-[#101A2C] hover:border-[#101A2C] border-[1.5px] border-[#101A2C] text-[#101A2C] text-sm font-semibold px-4 py-2 min-h-[40px] transition-colors whitespace-nowrap"
                 >
                   {service.title}
                 </a>
@@ -96,11 +96,11 @@ export function ServicesPage({ onNavigate }: ServicesPageProps) {
             key={service.id}
             id={service.id}
             aria-labelledby={`heading-${service.id}`}
-            className={`scroll-mt-24 py-16 sm:py-24 border-b border-[#E4E8F0] ${
+            className={`relative overflow-hidden scroll-mt-24 py-16 sm:py-24 border-b border-[#E4E8F0] ${
               index % 2 === 1 ? 'bg-[#F8F9FC]' : 'bg-white'
             }`}
           >
-            <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
+            <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
               <ScrollReveal variant="up">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
                   {/* Service Summary */}
@@ -108,12 +108,12 @@ export function ServicesPage({ onNavigate }: ServicesPageProps) {
                     <span
                       className={`inline-flex items-center rounded-full text-xs font-bold tabular-nums px-3.5 py-1 mb-4 ${
                         index === 0
-                          ? 'bg-[#EAF0FF] text-[#3568F5]'
+                          ? 'bg-[#E6F7F1] text-[#0F7659]'
                           : index === 1
-                          ? 'bg-[#E3F9F2] text-[#101A2C]'
+                          ? 'bg-[#EDF2FF] text-[#1D4ED8]'
                           : index === 2
-                          ? 'bg-[#FFF8DB] text-[#101A2C]'
-                          : 'bg-[#FFEAE8] text-[#101A2C]'
+                          ? 'bg-[#101A2C] text-white'
+                          : 'bg-[#20B486] text-[#101A2C]'
                       }`}
                     >
                       Service {service.number}
@@ -136,7 +136,7 @@ export function ServicesPage({ onNavigate }: ServicesPageProps) {
                         `/contact?service=${encodeURIComponent(service.enquiryOption)}`
                       )
                     }
-                    className="inline-flex items-center justify-center gap-2 rounded-full bg-[#3568F5] hover:bg-[#2756DC] text-white text-sm font-semibold px-6 py-3.5 min-h-[46px] transition-colors whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-2 rounded-full bg-[#20B486] hover:bg-[#29C494] text-[#101A2C] text-sm font-semibold px-6 py-3.5 min-h-[46px] transition-colors whitespace-nowrap"
                   >
                     Request a proposal
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -156,7 +156,7 @@ export function ServicesPage({ onNavigate }: ServicesPageProps) {
                           className="flex items-start gap-3 text-[#475467] text-[15px] leading-[1.55]"
                         >
                           <Check
-                            className="w-4 h-4 text-[#3568F5] shrink-0 mt-1 stroke-[2.5]"
+                            className="w-4 h-4 text-[#20B486] shrink-0 mt-1 stroke-[2.5]"
                             aria-hidden="true"
                           />
                           <span>{item}</span>
@@ -166,7 +166,7 @@ export function ServicesPage({ onNavigate }: ServicesPageProps) {
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    <div className="rounded-3xl p-7 bg-[#EAF0FF]/60 border border-[#DCE5F7]">
+                    <div className="rounded-3xl p-7 bg-[#E6F7F1]/60 border border-[#C8EADF]">
                       <h3 className="font-display font-semibold text-[#101A2C] text-lg tracking-[-0.015em] mb-4">
                         Possible deliverables
                       </h3>
@@ -175,7 +175,7 @@ export function ServicesPage({ onNavigate }: ServicesPageProps) {
                           <li key={item} className="flex items-start gap-2.5">
                             <span
                               aria-hidden="true"
-                              className="text-[#3568F5] font-bold leading-5"
+                              className="text-[#20B486] font-bold leading-5"
                             >
                               ·
                             </span>
@@ -194,7 +194,7 @@ export function ServicesPage({ onNavigate }: ServicesPageProps) {
                           <li key={item} className="flex items-start gap-2.5">
                             <span
                               aria-hidden="true"
-                              className="text-[#3568F5] font-bold leading-5"
+                              className="text-[#20B486] font-bold leading-5"
                             >
                               ·
                             </span>
@@ -213,8 +213,8 @@ export function ServicesPage({ onNavigate }: ServicesPageProps) {
       </div>
 
       {/* Bottom CTA */}
-      <section className="py-20 bg-[#101A2C] text-white">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 text-center">
+      <section className="relative overflow-hidden py-20 bg-[#101A2C] text-white">
+        <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 text-center">
           <h2 className="font-display font-bold text-white text-[clamp(1.9rem,3.4vw,2.9rem)] leading-[1.1] tracking-[-0.03em] mb-4">
             Not sure which service fits best?
           </h2>
@@ -225,7 +225,7 @@ export function ServicesPage({ onNavigate }: ServicesPageProps) {
           <a
             href="/contact"
             onClick={(e) => go(e, '/contact')}
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-[#3568F5] hover:bg-[#2756DC] text-white text-[15px] font-semibold px-7 py-3.5 min-h-[48px] transition-colors"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-[#20B486] hover:bg-[#29C494] text-[#101A2C] text-[15px] font-semibold px-7 py-3.5 min-h-[48px] transition-colors"
           >
             Request a proposal
             <ArrowRight className="w-4 h-4" aria-hidden="true" />

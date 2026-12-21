@@ -6,7 +6,7 @@
 
 export function SparkleStar({
   className = '',
-  color = '#3568F5',
+  color = '#20B486',
 }: {
   className?: string;
   color?: string;
@@ -33,7 +33,7 @@ export function SparkleStar({
 
 export function AsteriskBurst({
   className = '',
-  color = '#3568F5',
+  color = '#20B486',
 }: {
   className?: string;
   color?: string;
@@ -57,7 +57,7 @@ export function AsteriskBurst({
 
 export function HandDrawnUnderline({
   className = '',
-  color = '#3568F5',
+  color = '#20B486',
 }: {
   className?: string;
   color?: string;
@@ -96,7 +96,7 @@ export function InlineArrowPill({
   return (
     <span
       aria-hidden="true"
-      className={`inline-flex items-center justify-center align-middle rounded-full bg-[#3568F5] text-white px-4 sm:px-5 h-[0.76em] -mt-[0.12em] mx-1.5 sm:mx-2.5 shadow-[0_6px_18px_-8px_rgba(53,104,245,0.65)] ${className}`}
+      className={`inline-flex items-center justify-center align-middle rounded-full bg-[#20B486] text-[#101A2C] px-4 sm:px-5 h-[0.76em] -mt-[0.12em] mx-1.5 sm:mx-2.5 shadow-[0_6px_18px_-8px_rgba(32,180,134,0.65)] ${className}`}
     >
       <svg
         viewBox="0 0 28 16"
@@ -124,7 +124,7 @@ export function OvalHighlight({
 }) {
   return (
     <span
-      className={`inline-block rounded-full border-[1.75px] border-[#3568F5] bg-[#EAF0FF]/60 px-3.5 py-0.5 leading-[1.15] ${className}`}
+      className={`inline-block rounded-full border-[1.75px] border-[#20B486] bg-[#E6F7F1]/60 px-3.5 py-0.5 leading-[1.15] ${className}`}
     >
       {children}
     </span>
@@ -133,7 +133,7 @@ export function OvalHighlight({
 
 export function HandDrawnLoopArrow({
   className = '',
-  color = '#3568F5',
+  color = '#20B486',
 }: {
   className?: string;
   color?: string;

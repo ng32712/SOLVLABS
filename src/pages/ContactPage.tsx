@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
+  Check,
   CheckCircle2,
+  Copy,
   Info,
   X,
 } from 'lucide-react';
@@ -14,6 +16,7 @@ import {
 
 interface ContactPageProps {
   search: string;
+  onNavigate?: (to: string) => void;
 }
 
 interface FormValues {
@@ -32,7 +35,7 @@ type FormErrors = Partial<Record<keyof FormValues, string>>;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-export function ContactPage({ search }: ContactPageProps) {
+export function ContactPage({ search, onNavigate }: ContactPageProps) {
   const [values, setValues] = useState<FormValues>({
     name: '',
     email: '',
@@ -50,6 +53,9 @@ export function ContactPage({ search }: ContactPageProps) {
     'idle'
   );
   const [privacyModalOpen, setPrivacyModalOpen] = useState(false);
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'fallback'>(
+    'idle'
+  );
 
   const statusRef = useRef<HTMLDivElement>(null);
   const privacyTriggerRef = useRef<HTMLButtonElement>(null);
@@ -154,13 +160,44 @@ export function ContactPage({ search }: ContactPageProps) {
     });
     setErrors({});
     setSubmitStatus('idle');
+    setCopyState('idle');
+  };
+
+  const formattedBrief = [
+    'SOLVLABS Project Brief',
+    `Name: ${values.name.trim()}`,
+    `Work email: ${values.email.trim()}`,
+    values.company.trim() ? `Organization: ${values.company.trim()}` : null,
+    values.role.trim() ? `Role: ${values.role.trim()}` : null,
+    `Help topic: ${values.helpTopic}`,
+    values.budget ? `Budget range: ${values.budget}` : null,
+    values.timeline ? `Timeline: ${values.timeline}` : null,
+    '',
+    'Project description:',
+    values.description.trim(),
+  ]
+    .filter((line): line is string => line !== null)
+    .join('\n');
+
+  const handleCopyBrief = async () => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(formattedBrief);
+        setCopyState('copied');
+        window.setTimeout(() => setCopyState('idle'), 2600);
+        return;
+      }
+    } catch {
+      // Fall through to selectable plain-text view
+    }
+    setCopyState('fallback');
   };
 
   const inputBaseClass = (hasError: boolean) =>
     `w-full rounded-xl bg-white border px-4 py-3 min-h-[46px] text-[15px] text-[#101A2C] placeholder:text-[#98A2B3] transition-colors focus:outline-none focus:ring-2 ${
       hasError
         ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/20'
-        : 'border-[#D5DCE8] hover:border-[#98A2B3] focus:border-[#3568F5] focus:ring-[#3568F5]/20'
+        : 'border-[#D5DCE8] hover:border-[#98A2B3] focus:border-[#20B486] focus:ring-[#20B486]/20'
     }`;
 
   return (
@@ -168,19 +205,19 @@ export function ContactPage({ search }: ContactPageProps) {
       {/* Page Hero */}
       <section
         aria-labelledby="contact-heading"
-        className="pt-14 pb-12 sm:pt-20 sm:pb-16 border-b border-[#E4E8F0] bg-[#F8F9FC]"
+        className="relative overflow-hidden pt-14 pb-12 sm:pt-20 sm:pb-16 border-b border-[#E4E8F0] bg-[#F8F9FC]"
       >
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
+        <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
           <div className="relative max-w-3xl mx-auto text-center">
             <SparkleStar
-              color="#FFD84D"
+              color="#3568F5"
               className="hidden sm:block absolute -top-4 -right-6 w-12 h-12 pointer-events-none accent-float"
             />
             <AsteriskBurst
-              color="#FF6B5E"
+              color="#20B486"
               className="hidden sm:block absolute bottom-2 -left-10 w-8 h-8 pointer-events-none accent-spin-slow"
             />
-            <p className="text-xs font-semibold tracking-[0.1em] uppercase text-[#3568F5] mb-5">
+            <p className="text-xs font-semibold tracking-[0.1em] uppercase text-[#0F7659] mb-5">
               Contact
             </p>
             <h1
@@ -188,7 +225,7 @@ export function ContactPage({ search }: ContactPageProps) {
               className="font-display font-bold text-[#101A2C] text-[clamp(2.2rem,4.4vw,3.75rem)] leading-[1.08] tracking-[-0.035em] mb-6"
             >
               Let’s discuss the problem you want to{' '}
-              <OvalHighlight className="border-[#FF6B5E] bg-[#FFEAE8]">
+              <OvalHighlight className="border-[#3568F5] bg-[#EDF2FF]">
                 solve.
               </OvalHighlight>
             </h1>
@@ -202,18 +239,18 @@ export function ContactPage({ search }: ContactPageProps) {
       </section>
 
       {/* Form Section */}
-      <section className="py-14 sm:py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
+      <section className="relative overflow-hidden py-14 sm:py-20 bg-white">
+        <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
             {/* Form Column */}
             <div className="lg:col-span-8">
               {/* Clear Frontend Demo Banner */}
               <div
                 role="note"
-                className="mb-8 rounded-2xl bg-[#EAF0FF] border border-[#C9D8FB] px-5 py-4 flex items-start gap-3.5"
+                className="mb-8 rounded-2xl bg-[#E6F7F1] border border-[#B5E6D6] px-5 py-4 flex items-start gap-3.5"
               >
                 <Info
-                  className="w-5 h-5 text-[#3568F5] shrink-0 mt-0.5"
+                  className="w-5 h-5 text-[#20B486] shrink-0 mt-0.5"
                   aria-hidden="true"
                 />
                 <p className="text-sm leading-[1.55] text-[#1E293B]">
@@ -249,9 +286,9 @@ export function ContactPage({ search }: ContactPageProps) {
                   tabIndex={-1}
                   role="status"
                   aria-live="polite"
-                  className="editorial-card rounded-3xl p-8 sm:p-12 bg-[#F8F9FC] border border-[#DCE5F7]"
+                  className="editorial-card rounded-3xl p-8 sm:p-12 bg-[#F8F9FC] border border-[#C8EADF]"
                 >
-                  <div className="w-12 h-12 rounded-2xl bg-[#EAF0FF] text-[#3568F5] flex items-center justify-center mb-6">
+                  <div className="w-12 h-12 rounded-2xl bg-[#E6F7F1] text-[#0F7659] flex items-center justify-center mb-6">
                     <CheckCircle2 className="w-6 h-6" aria-hidden="true" />
                   </div>
                   <h2 className="font-display font-bold text-[#101A2C] text-2xl sm:text-3xl tracking-[-0.025em] mb-4">
@@ -262,17 +299,55 @@ export function ContactPage({ search }: ContactPageProps) {
                     received. We’ll review it and respond using the contact
                     details you provided.
                   </p>
-                  <p className="text-sm text-[#667085] bg-white border border-[#E4E8F0] rounded-xl px-4 py-3 mb-8">
+                  <p className="text-sm text-[#667085] bg-white border border-[#E4E8F0] rounded-xl px-4 py-3 mb-6">
                     Demo mode reminder: This is a frontend preview, so no email
-                    or database message was actually delivered.
+                    or database message was actually delivered. You can copy
+                    your formatted brief below to save or send manually.
                   </p>
-                  <button
-                    type="button"
-                    onClick={handleReset}
-                    className="inline-flex items-center justify-center rounded-full bg-[#101A2C] hover:bg-[#1B2942] text-white text-sm font-semibold px-6 py-3 min-h-[44px] transition-colors"
-                  >
-                    Send another demo enquiry
-                  </button>
+                  {copyState === 'fallback' && (
+                    <div className="mb-6">
+                      <label
+                        htmlFor="copyable-brief"
+                        className="block text-xs font-semibold uppercase tracking-[0.06em] text-[#0F7659] mb-2"
+                      >
+                        Select and copy your project brief
+                      </label>
+                      <textarea
+                        id="copyable-brief"
+                        readOnly
+                        rows={7}
+                        value={formattedBrief}
+                        onFocus={(e) => e.currentTarget.select()}
+                        className="w-full rounded-xl bg-white border border-[#D5DCE8] px-4 py-3 text-sm text-[#101A2C] font-mono leading-relaxed"
+                      />
+                    </div>
+                  )}
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={handleCopyBrief}
+                      className="inline-flex items-center justify-center gap-2 rounded-full bg-[#20B486] hover:bg-[#29C494] text-[#101A2C] text-sm font-semibold px-6 py-3 min-h-[44px] transition-colors cursor-pointer"
+                    >
+                      {copyState === 'copied' ? (
+                        <>
+                          <Check className="w-4 h-4" aria-hidden="true" />
+                          Brief copied
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-4 h-4" aria-hidden="true" />
+                          Copy project brief
+                        </>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleReset}
+                      className="inline-flex items-center justify-center rounded-full bg-[#101A2C] hover:bg-[#1B2942] text-white text-sm font-semibold px-6 py-3 min-h-[44px] transition-colors cursor-pointer"
+                    >
+                      Send another demo enquiry
+                    </button>
+                  </div>
                 </div>
               ) : (
                 <form
@@ -556,7 +631,7 @@ export function ContactPage({ search }: ContactPageProps) {
                             ? 'contact-privacy-error'
                             : undefined
                         }
-                        className="mt-1 w-5 h-5 rounded border-[#D5DCE8] text-[#3568F5] focus:ring-[#3568F5] shrink-0 cursor-pointer"
+                        className="mt-1 w-5 h-5 rounded border-[#D5DCE8] text-[#20B486] focus:ring-[#20B486] shrink-0 cursor-pointer"
                       />
                       <label
                         htmlFor="contact-privacy"
@@ -567,7 +642,7 @@ export function ContactPage({ search }: ContactPageProps) {
                           ref={privacyTriggerRef}
                           type="button"
                           onClick={() => setPrivacyModalOpen(true)}
-                          className="text-[#3568F5] font-semibold underline underline-offset-2 hover:text-[#101A2C] transition-colors"
+                          className="text-[#0F7659] font-semibold underline underline-offset-2 hover:text-[#101A2C] transition-colors"
                         >
                           privacy notice
                         </button>{' '}
@@ -591,7 +666,7 @@ export function ContactPage({ search }: ContactPageProps) {
                   <div className="pt-2">
                     <button
                       type="submit"
-                      className="w-full sm:w-auto inline-flex items-center justify-center rounded-full bg-[#3568F5] hover:bg-[#2756DC] text-white text-[15px] font-semibold px-8 py-3.5 min-h-[48px] transition-colors shadow-[0_10px_24px_-10px_rgba(53,104,245,0.65)] cursor-pointer"
+                      className="w-full sm:w-auto inline-flex items-center justify-center rounded-full bg-[#20B486] hover:bg-[#29C494] text-[#101A2C] text-[15px] font-semibold px-8 py-3.5 min-h-[48px] transition-colors shadow-[0_10px_24px_-10px_rgba(32,180,134,0.65)] cursor-pointer"
                     >
                       Send Enquiry
                     </button>
@@ -608,7 +683,7 @@ export function ContactPage({ search }: ContactPageProps) {
                 </h2>
                 <ol className="space-y-4 text-sm text-[#475467] leading-[1.6]">
                   <li className="flex gap-3">
-                    <span className="text-[#3568F5] font-semibold tabular-nums shrink-0">
+                    <span className="text-[#20B486] font-semibold tabular-nums shrink-0">
                       01
                     </span>
                     <span>
@@ -616,7 +691,7 @@ export function ContactPage({ search }: ContactPageProps) {
                     </span>
                   </li>
                   <li className="flex gap-3">
-                    <span className="text-[#3568F5] font-semibold tabular-nums shrink-0">
+                    <span className="text-[#20B486] font-semibold tabular-nums shrink-0">
                       02
                     </span>
                     <span>
@@ -625,7 +700,7 @@ export function ContactPage({ search }: ContactPageProps) {
                     </span>
                   </li>
                   <li className="flex gap-3">
-                    <span className="text-[#3568F5] font-semibold tabular-nums shrink-0">
+                    <span className="text-[#20B486] font-semibold tabular-nums shrink-0">
                       03
                     </span>
                     <span>
@@ -656,7 +731,7 @@ export function ContactPage({ search }: ContactPageProps) {
           role="dialog"
           aria-modal="true"
           aria-labelledby="privacy-dialog-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-[#101A2C]/60 backdrop-blur-xs"
+          className="fixed inset-0 z-[70] flex items-center justify-center p-5 bg-[#101A2C]/60 backdrop-blur-xs"
           onClick={() => {
             setPrivacyModalOpen(false);
             privacyTriggerRef.current?.focus();
@@ -698,14 +773,29 @@ export function ContactPage({ search }: ContactPageProps) {
                 retained, and protected should replace this notice.
               </p>
             </div>
-            <div className="mt-7 flex justify-end">
+            <div className="mt-7 flex flex-wrap items-center justify-between gap-3">
+              {onNavigate ? (
+                <a
+                  href="/privacy"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setPrivacyModalOpen(false);
+                    onNavigate('/privacy');
+                  }}
+                  className="text-sm font-semibold text-[#1D4ED8] hover:text-[#101A2C] underline underline-offset-4 transition-colors"
+                >
+                  Read full Privacy draft
+                </a>
+              ) : (
+                <span />
+              )}
               <button
                 type="button"
                 onClick={() => {
                   setPrivacyModalOpen(false);
                   privacyTriggerRef.current?.focus();
                 }}
-                className="rounded-full bg-[#101A2C] hover:bg-[#1B2942] text-white text-sm font-semibold px-6 py-2.5 min-h-[42px] transition-colors"
+                className="rounded-full bg-[#101A2C] hover:bg-[#1B2942] text-white text-sm font-semibold px-6 py-2.5 min-h-[42px] transition-colors cursor-pointer"
               >
                 Close
               </button>

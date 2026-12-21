@@ -1,7 +1,8 @@
 import { useEffect, useState, useCallback } from 'react';
-import { ROUTES, type RoutePath } from '../data/siteContent';
+import { LEGAL_ROUTES, ROUTES, type RoutePath } from '../data/siteContent';
 
-const VALID_PATHS = new Set<string>(ROUTES.map((r) => r.path));
+const ALL_ROUTES = [...ROUTES, ...LEGAL_ROUTES];
+const VALID_PATHS = new Set<string>(ALL_ROUTES.map((r) => r.path));
 
 export function normalizePath(pathname: string): RoutePath {
   const cleaned = pathname.replace(/\/+$/, '') || '/';
@@ -36,7 +37,7 @@ export function useRouter() {
 
   // Update document title and meta description per route
   useEffect(() => {
-    const meta = ROUTES.find((r) => r.path === navState.path) || ROUTES[0];
+    const meta = ALL_ROUTES.find((r) => r.path === navState.path) || ROUTES[0];
     document.title = meta.title;
 
     const updateMeta = (selector: string, content: string) => {
