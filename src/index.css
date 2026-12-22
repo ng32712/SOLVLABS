@@ -30,6 +30,39 @@
     scroll-behavior: smooth;
   }
 
+  /* Custom scrollbar: brand colors, native behavior and keyboard support */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #A9B5C7 #EDF1F6;
+  }
+
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background-color: #EDF1F6;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: #A9B5C7;
+    border: 2px solid #EDF1F6;
+    border-radius: 9999px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-blue-electric);
+  }
+
+  *::-webkit-scrollbar-thumb:active {
+    background-color: var(--color-accent-ink);
+  }
+
+  *::-webkit-scrollbar-corner {
+    background-color: #EDF1F6;
+  }
+
   h1, h2, h3, h4 {
     font-family: var(--font-display);
     text-wrap: balance;
