@@ -8,12 +8,15 @@ import {
 } from '../components/HandDrawnAccents';
 import { SafeImage } from '../components/SafeImage';
 import { ScrollReveal } from '../components/ScrollReveal';
+import { useFirebase } from '../contexts/FirebaseContext';
 
 interface TeamPageProps {
   onNavigate: (to: string) => void;
 }
 
 export function TeamPage({ onNavigate }: TeamPageProps) {
+  const { publishedTeam } = useFirebase();
+  const activeTeam = publishedTeam.length > 0 ? publishedTeam : TEAM_MEMBERS;
   const go = (event: React.MouseEvent<HTMLAnchorElement>, to: string) => {
     if (
       event.metaKey ||
@@ -66,9 +69,9 @@ export function TeamPage({ onNavigate }: TeamPageProps) {
       {/* Team Profiles or Neutral Empty State */}
       <section className="relative overflow-hidden py-20 sm:py-28 bg-white">
         <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
-          {TEAM_MEMBERS.length > 0 ? (
+          {activeTeam.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
-              {TEAM_MEMBERS.map((member) => (
+              {activeTeam.map((member) => (
                 <article
                   key={member.id}
                   className="editorial-card rounded-3xl overflow-hidden flex flex-col"

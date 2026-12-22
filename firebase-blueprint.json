@@ -1,0 +1,372 @@
+{
+  "entities": {
+    "Enquiry": {
+      "title": "Enquiry",
+      "description": "Project enquiry submitted by a visitor via the Contact page form. Contains PII and is readable only by verified admins.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Full name of the enquiring visitor."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$",
+          "description": "Work email address for follow-up."
+        },
+        "company": {
+          "type": "string",
+          "maxLength": 140,
+          "description": "Optional organization or company name."
+        },
+        "role": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Optional role or title."
+        },
+        "helpTopic": {
+          "type": "string",
+          "enum": [
+            "Custom software",
+            "Digital transformation",
+            "AI/data",
+            "Integration/cloud",
+            "Consultancy/support",
+            "Not sure"
+          ],
+          "maxLength": 60,
+          "description": "Selected SOLVLABS service topic."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 15,
+          "maxLength": 3000,
+          "description": "Plain-language project challenge description."
+        },
+        "budget": {
+          "type": "string",
+          "enum": [
+            "",
+            "Not yet defined",
+            "Under discussion after discovery",
+            "Small focused engagement",
+            "Medium multi-phase project",
+            "Larger transformation initiative"
+          ],
+          "maxLength": 80,
+          "description": "Optional budget preference."
+        },
+        "timeline": {
+          "type": "string",
+          "enum": [
+            "",
+            "Flexible / exploring options",
+            "Within the next 1–2 months",
+            "Within the next 3–6 months",
+            "Longer-term planning"
+          ],
+          "maxLength": 80,
+          "description": "Optional expected timeline."
+        },
+        "privacyAccepted": {
+          "type": "boolean",
+          "description": "Must be true acknowledging the privacy notice."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "reviewing", "replied", "archived"],
+          "maxLength": 20,
+          "description": "Admin workflow status."
+        },
+        "adminNote": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Optional internal note managed by admins."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set on update."
+        }
+      },
+      "required": [
+        "name",
+        "email",
+        "company",
+        "role",
+        "helpTopic",
+        "description",
+        "budget",
+        "timeline",
+        "privacyAccepted",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VerifiedProject": {
+      "title": "VerifiedProject",
+      "description": "Approved, verified SOLVLABS client case study managed by admins and publicly readable when published.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "Project title."
+        },
+        "industry": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Optional client sector or industry."
+        },
+        "challenge": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200,
+          "description": "Operational challenge addressed."
+        },
+        "approach": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200,
+          "description": "Approach taken by SOLVLABS."
+        },
+        "solution": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200,
+          "description": "Solution delivered."
+        },
+        "outcomes": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200,
+          "description": "Verified outcomes."
+        },
+        "technologies": {
+          "type": "array",
+          "description": "Up to 12 technology tags (strings)."
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional https image URL."
+        },
+        "imageAlt": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Optional alt text for the project image."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "published"],
+          "maxLength": 20,
+          "description": "Publication visibility status."
+        },
+        "createdBy": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "UID of the admin who created the record."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set on update."
+        }
+      },
+      "required": [
+        "name",
+        "industry",
+        "challenge",
+        "approach",
+        "solution",
+        "outcomes",
+        "technologies",
+        "imageUrl",
+        "imageAlt",
+        "status",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TeamMember": {
+      "title": "TeamMember",
+      "description": "Approved SOLVLABS team member profile managed by admins and publicly readable when published.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Team member full name."
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Role or job title."
+        },
+        "bio": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 800,
+          "description": "Short approved biography."
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional https portrait image URL."
+        },
+        "imageAlt": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Optional alt text for portrait."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "published"],
+          "maxLength": 20,
+          "description": "Publication visibility status."
+        },
+        "createdBy": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "UID of the admin who created the record."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set on update."
+        }
+      },
+      "required": [
+        "name",
+        "role",
+        "bio",
+        "imageUrl",
+        "imageAlt",
+        "status",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ContactSettings": {
+      "title": "ContactSettings",
+      "description": "Official public SOLVLABS contact and social links managed by admins.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Official public contact email (empty string if unpublished)."
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Official public phone number (empty string if unpublished)."
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Official public office location (empty string if unpublished)."
+        },
+        "linkedinUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional LinkedIn URL."
+        },
+        "githubUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional GitHub URL."
+        },
+        "xUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional X / Twitter URL."
+        },
+        "updatedBy": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "UID of the admin who last updated settings."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update."
+        }
+      },
+      "required": [
+        "email",
+        "phone",
+        "location",
+        "linkedinUrl",
+        "githubUrl",
+        "xUrl",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted registry document marking a Firebase Auth UID as a SOLVLABS admin.",
+      "type": "object",
+      "properties": {
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        }
+      },
+      "required": ["grantedAt"]
+    }
+  },
+  "firestore": {
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/Enquiry" },
+      "description": "Publicly submittable project enquiries; PII is readable and manageable only by verified admins."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/VerifiedProject" },
+      "description": "Verified case studies; published records are publicly readable, drafts and writes require verified admin access."
+    },
+    "/team/{memberId}": {
+      "schema": { "$ref": "#/entities/TeamMember" },
+      "description": "Team member profiles; published records are publicly readable, drafts and writes require verified admin access."
+    },
+    "/settings/contact": {
+      "schema": { "$ref": "#/entities/ContactSettings" },
+      "description": "Singleton document storing approved public contact and social details displayed in the footer and Contact page."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Admin role registry readable only by the matching verified user or an existing admin; writes are blocked from client SDKs."
+    }
+  }
+}

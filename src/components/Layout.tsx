@@ -10,6 +10,7 @@ import {
   type RoutePath,
 } from '../data/siteContent';
 import { PageBackgroundPattern } from './GeometricPattern';
+import { useFirebase } from '../contexts/FirebaseContext';
 
 interface LayoutProps {
   currentPath: RoutePath;
@@ -21,6 +22,7 @@ const LEFT_NAV_PATHS: RoutePath[] = ['/', '/about', '/services', '/projects'];
 const RIGHT_NAV_PATHS: RoutePath[] = ['/our-process', '/team'];
 
 export function Layout({ currentPath, onNavigate, children }: LayoutProps) {
+  const { contactSettings } = useFirebase();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [currentYear, setCurrentYear] = useState<number>(() =>
@@ -124,11 +126,29 @@ export function Layout({ currentPath, onNavigate, children }: LayoutProps) {
   const leftRoutes = ROUTES.filter((r) => LEFT_NAV_PATHS.includes(r.path));
   const rightRoutes = ROUTES.filter((r) => RIGHT_NAV_PATHS.includes(r.path));
 
+  const liveEmail = contactSettings?.email || CONTACT_DETAILS.email || '';
+  const livePhone = contactSettings?.phone || CONTACT_DETAILS.phone || '';
+  const liveLocation =
+    contactSettings?.location || CONTACT_DETAILS.location || '';
+  const liveSocials: { label: string; href: string }[] = [
+    ...(contactSettings?.linkedinUrl
+      ? [{ label: 'LinkedIn', href: contactSettings.linkedinUrl }]
+      : []),
+    ...(contactSettings?.githubUrl
+      ? [{ label: 'GitHub', href: contactSettings.githubUrl }]
+      : []),
+    ...(contactSettings?.xUrl
+      ? [{ label: 'X (Twitter)', href: contactSettings.xUrl }]
+      : []),
+  ];
+  const socialLinks =
+    liveSocials.length > 0 ? liveSocials : CONTACT_DETAILS.socialLinks;
+
   const hasContactDetails =
-    Boolean(CONTACT_DETAILS.email) ||
-    Boolean(CONTACT_DETAILS.phone) ||
-    Boolean(CONTACT_DETAILS.location) ||
-    CONTACT_DETAILS.socialLinks.length > 0;
+    Boolean(liveEmail) ||
+    Boolean(livePhone) ||
+    Boolean(liveLocation) ||
+    socialLinks.length > 0;
 
   return (
     <div className="relative min-h-screen flex flex-col overflow-x-clip bg-[#F8F9FC] text-[#101A2C]">
@@ -441,16 +461,36 @@ export function Layout({ currentPath, onNavigate, children }: LayoutProps) {
               </h2>
               {hasContactDetails ? (
                 <div className="space-y-2.5 text-sm text-[#E2E8F0]">
-                  {CONTACT_DETAILS.email && <p>{CONTACT_DETAILS.email}</p>}
-                  {CONTACT_DETAILS.phone && <p>{CONTACT_DETAILS.phone}</p>}
-                  {CONTACT_DETAILS.location && <p>{CONTACT_DETAILS.location}</p>}
-                  {CONTACT_DETAILS.socialLinks.length > 0 && (
-                    <ul className="pt-1 space-y-2">
-                      {CONTACT_DETAILS.socialLinks.map((social) => (
+                  {liveEmail && (
+                    <p>
+                      <a
+                        href={`mailto:${liveEmail}`}
+                        className="hover:text-white underline underline-offset-4 transition-colors"
+                      >
+                        {liveEmail}
+                      </a>
+                    </p>
+                  )}
+                  {livePhone && (
+                    <p>
+                      <a
+                        href={`tel:${livePhone.replace(/\s+/g, '')}`}
+                        className="hover:text-white transition-colors"
+                      >
+                        {livePhone}
+                      </a>
+                    </p>
+                  )}
+                  {liveLocation && <p>{liveLocation}</p>}
+                  {socialLinks.length > 0 && (
+                    <ul className="pt-1 flex flex-wrap gap-x-4 gap-y-2">
+                      {socialLinks.map((social) => (
                         <li key={social.label}>
                           <a
                             href={social.href}
-                            className="inline-flex items-center min-h-[32px] hover:text-white underline underline-offset-4"
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center min-h-[32px] text-[#6EE7C4] hover:text-white underline underline-offset-4 transition-colors"
                           >
                             {social.label}
                           </a>
@@ -461,8 +501,8 @@ export function Layout({ currentPath, onNavigate, children }: LayoutProps) {
                 </div>
               ) : (
                 <p className="text-sm text-[#CBD5E1] leading-relaxed">
-                  Verified contact and social details will appear here when
-                  supplied. Visit the{' '}
+                  Verified contact and social details will appear here once
+                  published. Visit the{' '}
                   <a
                     href="/contact"
                     onClick={(e) => handleLinkClick(e, '/contact')}
@@ -470,7 +510,7 @@ export function Layout({ currentPath, onNavigate, children }: LayoutProps) {
                   >
                     Contact page
                   </a>{' '}
-                  to preview the enquiry form.
+                  to send a project enquiry.
                 </p>
               )}
             </div>
@@ -494,6 +534,13 @@ export function Layout({ currentPath, onNavigate, children }: LayoutProps) {
                     {item.label}
                   </a>
                 ))}
+              <a
+                href="/admin"
+                onClick={(e) => handleLinkClick(e, '/admin')}
+                className="text-[#CBD5E1] hover:text-[#6EE7C4] transition-colors"
+              >
+                Admin
+              </a>
               <p className="tabular-nums">
                 {COMPANY_INFO.name} <span aria-hidden="true">·</span>{' '}
                 {currentYear}

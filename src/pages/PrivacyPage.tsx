@@ -8,17 +8,17 @@ interface PrivacyPageProps {
 
 const PRIVACY_SECTIONS = [
   {
-    title: '1. Current website preview status',
+    title: '1. Enquiry storage and access controls',
     body: [
-      `This website is currently operating as a frontend-only preview for ${COMPANY_INFO.name}. Information typed into the contact form stays strictly inside your browser session and is not transmitted to a server, email inbox, or external database.`,
-      'Before this site accepts live enquiries in production, this starter draft should be reviewed by qualified legal counsel and updated with approved contact details, retention periods, and applicable regional disclosures.',
+      `This website uses Firebase Firestore to store project enquiries submitted through the contact form for ${COMPANY_INFO.name}. Submitted enquiries are restricted by security rules so only authorized, verified administrators can read or manage them.`,
+      'Before launching commercially, this starter draft should be reviewed by qualified legal counsel and updated with approved entity details, retention periods, and applicable regional disclosures.',
     ],
   },
   {
     title: '2. Information you choose to share',
     body: [
-      'When a secure backend is connected in the future, enquiry submissions may include your name, work email address, organization, role, service area of interest, project description, and optional budget or timeline preferences.',
-      'Please avoid submitting confidential, sensitive personal, or regulated data through any general website enquiry form.',
+      'When you submit the contact form, we store your name, work email address, optional organization and role, selected service topic, project description, optional budget or timeline preferences, and submission timestamp.',
+      'Please avoid submitting confidential passwords, sensitive personal data, or regulated records through any general website enquiry form.',
     ],
   },
   {

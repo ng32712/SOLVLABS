@@ -21,6 +21,7 @@ import { HeroShowcasePanels } from '../components/HeroShowcasePanels';
 import { SafeImage } from '../components/SafeImage';
 import { ScrollReveal } from '../components/ScrollReveal';
 import { CardPatternOverlay } from '../components/GeometricPattern';
+import { useFirebase } from '../contexts/FirebaseContext';
 
 interface HomePageProps {
   onNavigate: (to: string) => void;
@@ -79,6 +80,11 @@ const PROCESS_COLORS = [
 ];
 
 export function HomePage({ onNavigate }: HomePageProps) {
+  const { publishedProjects, publishedTeam } = useFirebase();
+  const activeProjects =
+    publishedProjects.length > 0 ? publishedProjects : VERIFIED_PROJECTS;
+  const activeTeam = publishedTeam.length > 0 ? publishedTeam : TEAM_MEMBERS;
+
   const go = (event: React.MouseEvent<HTMLAnchorElement>, to: string) => {
     if (
       event.metaKey ||
@@ -508,7 +514,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
           <ScrollReveal variant="up">
             <div className="relative overflow-hidden studio-frame p-6 sm:p-10 lg:p-14">
               <div className="relative z-10">
-              {VERIFIED_PROJECTS.length > 0 ? (
+              {activeProjects.length > 0 ? (
                 <>
                   <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
                     <div>
@@ -532,7 +538,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                     </a>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                    {VERIFIED_PROJECTS.slice(0, 3).map((project) => (
+                    {activeProjects.slice(0, 3).map((project) => (
                       <article
                         key={project.id}
                         className="studio-card-outline overflow-hidden flex flex-col"
@@ -737,7 +743,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                   <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#1D4ED8] mb-3">
                     Team
                   </p>
-                  {TEAM_MEMBERS.length > 0 ? (
+                  {activeTeam.length > 0 ? (
                     <>
                       <h3 className="font-display font-bold text-[#101A2C] text-2xl sm:text-[26px] leading-[1.15] tracking-[-0.025em] mb-3">
                         Meet the people behind SOLVLABS.

@@ -1,3 +1,5 @@
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { FirebaseProvider } from './contexts/FirebaseContext';
 import { Layout } from './components/Layout';
 import { LoadingScreen } from './components/LoadingScreen';
 import { HomePage } from './pages/HomePage';
@@ -9,6 +11,7 @@ import { TeamPage } from './pages/TeamPage';
 import { ContactPage } from './pages/ContactPage';
 import { PrivacyPage } from './pages/PrivacyPage';
 import { TermsPage } from './pages/TermsPage';
+import { AdminPage } from './pages/AdminPage';
 import { useRouter } from './utils/router';
 
 export default function App() {
@@ -32,6 +35,8 @@ export default function App() {
         return <PrivacyPage onNavigate={navigate} />;
       case '/terms':
         return <TermsPage onNavigate={navigate} />;
+      case '/admin':
+        return <AdminPage onNavigate={navigate} />;
       case '/':
       default:
         return <HomePage onNavigate={navigate} />;
@@ -39,11 +44,13 @@ export default function App() {
   };
 
   return (
-    <>
-      <LoadingScreen />
-      <Layout currentPath={path} onNavigate={navigate}>
-        {renderPage()}
-      </Layout>
-    </>
+    <ErrorBoundary>
+      <FirebaseProvider>
+        <LoadingScreen />
+        <Layout currentPath={path} onNavigate={navigate}>
+          {renderPage()}
+        </Layout>
+      </FirebaseProvider>
+    </ErrorBoundary>
   );
 }

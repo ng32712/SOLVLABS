@@ -12,6 +12,7 @@ import {
 import { SafeImage } from '../components/SafeImage';
 import { PortalShowcaseDeck } from '../components/PortalShowcaseDeck';
 import { ScrollReveal } from '../components/ScrollReveal';
+import { useFirebase } from '../contexts/FirebaseContext';
 
 interface ProjectsPageProps {
   onNavigate: (to: string) => void;
@@ -27,6 +28,9 @@ const FILTER_OPTIONS: { id: ExampleFilter; label: string }[] = [
 ];
 
 export function ProjectsPage({ onNavigate }: ProjectsPageProps) {
+  const { publishedProjects } = useFirebase();
+  const activeProjects =
+    publishedProjects.length > 0 ? publishedProjects : VERIFIED_PROJECTS;
   const [activeFilter, setActiveFilter] = useState<ExampleFilter>('all');
 
   const go = (event: React.MouseEvent<HTMLAnchorElement>, to: string) => {
@@ -66,13 +70,13 @@ export function ProjectsPage({ onNavigate }: ProjectsPageProps) {
               className="hidden sm:block absolute bottom-2 -left-10 w-8 h-8 pointer-events-none opacity-80"
             />
             <p className="text-xs font-semibold tracking-[0.1em] uppercase text-[#0F7659] mb-5">
-              {VERIFIED_PROJECTS.length > 0 ? 'Projects' : 'Solution Examples'}
+              {activeProjects.length > 0 ? 'Projects' : 'Solution Examples'}
             </p>
             <h1
               id="projects-heading"
               className="font-display font-bold text-[#101A2C] text-[clamp(2.35rem,4.6vw,3.9rem)] leading-[1.06] tracking-[-0.035em] mb-6"
             >
-              {VERIFIED_PROJECTS.length > 0 ? (
+              {activeProjects.length > 0 ? (
                 'Verified project work.'
               ) : (
                 <>
@@ -81,7 +85,7 @@ export function ProjectsPage({ onNavigate }: ProjectsPageProps) {
               )}
             </h1>
             <p className="text-[#475467] text-lg sm:text-[19px] leading-[1.65] max-w-[58ch] mx-auto">
-              {VERIFIED_PROJECTS.length > 0
+              {activeProjects.length > 0
                 ? 'Explore approved case studies detailing the challenge, approach, solution, and outcomes.'
                 : 'This portfolio is structured to present verified case studies once approved for publication. In the meantime, explore clearly labeled solution examples.'}
             </p>
@@ -92,9 +96,9 @@ export function ProjectsPage({ onNavigate }: ProjectsPageProps) {
       {/* Portfolio Content */}
       <section className="relative overflow-hidden py-16 sm:py-24 bg-white">
         <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
-          {VERIFIED_PROJECTS.length > 0 ? (
+          {activeProjects.length > 0 ? (
             <div className="space-y-12">
-              {VERIFIED_PROJECTS.map((project) => (
+              {activeProjects.map((project) => (
                 <article
                   key={project.id}
                   className="editorial-card rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12"

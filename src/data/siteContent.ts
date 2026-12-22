@@ -15,7 +15,8 @@ export type RoutePath =
   | '/team'
   | '/contact'
   | '/privacy'
-  | '/terms';
+  | '/terms'
+  | '/admin';
 
 export interface RouteMeta {
   path: RoutePath;
@@ -129,6 +130,14 @@ export const LEGAL_ROUTES: RouteMeta[] = [
       'Starter draft terms of use for the SOLVLABS website preview covering general usage, illustrative examples, and intellectual property.',
   },
 ];
+
+export const ADMIN_ROUTE: RouteMeta = {
+  path: '/admin',
+  label: 'Admin',
+  title: 'Admin Console — SOLVLABS',
+  description:
+    'Protected SOLVLABS management console for enquiries, verified projects, team profiles, and public contact settings.',
+};
 
 export const LEGAL_LINKS: { label: string; href: RoutePath }[] = [
   { label: 'Privacy', href: '/privacy' },

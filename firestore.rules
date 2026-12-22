@@ -1,0 +1,360 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Shared hardened primitives ----
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    // Bootstrapped owner email (verified only) + non-client-writable admins registry
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'ngabonzizaissa2@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isSafeOptionalUrl(val, maxLen) {
+      return val is string &&
+        val.size() <= maxLen &&
+        (val.size() == 0 || val.matches('^https://[^\\s]+$'));
+    }
+
+    // ---- Entity Validation Blueprints ----
+    function isValidEnquiry(data) {
+      return data.keys().hasAll([
+          'name',
+          'email',
+          'company',
+          'role',
+          'helpTopic',
+          'description',
+          'budget',
+          'timeline',
+          'privacyAccepted',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'name',
+          'email',
+          'company',
+          'role',
+          'helpTopic',
+          'description',
+          'budget',
+          'timeline',
+          'privacyAccepted',
+          'status',
+          'adminNote',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
+          data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$') &&
+        data.company is string && data.company.size() <= 140 &&
+        data.role is string && data.role.size() <= 120 &&
+        data.helpTopic is string && data.helpTopic.size() <= 60 &&
+          data.helpTopic in [
+            'Custom software',
+            'Digital transformation',
+            'AI/data',
+            'Integration/cloud',
+            'Consultancy/support',
+            'Not sure'
+          ] &&
+        data.description is string && data.description.size() >= 15 && data.description.size() <= 3000 &&
+        data.budget is string && data.budget.size() <= 80 &&
+          data.budget in [
+            '',
+            'Not yet defined',
+            'Under discussion after discovery',
+            'Small focused engagement',
+            'Medium multi-phase project',
+            'Larger transformation initiative'
+          ] &&
+        data.timeline is string && data.timeline.size() <= 80 &&
+          data.timeline in [
+            '',
+            'Flexible / exploring options',
+            'Within the next 1–2 months',
+            'Within the next 3–6 months',
+            'Longer-term planning'
+          ] &&
+        data.privacyAccepted is bool && data.privacyAccepted == true &&
+        data.status is string && data.status.size() <= 20 &&
+          data.status in ['new', 'reviewing', 'replied', 'archived'] &&
+        (!('adminNote' in data) || (data.adminNote is string && data.adminNote.size() <= 1000)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll([
+          'name',
+          'industry',
+          'challenge',
+          'approach',
+          'solution',
+          'outcomes',
+          'technologies',
+          'imageUrl',
+          'imageAlt',
+          'status',
+          'createdBy',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'name',
+          'industry',
+          'challenge',
+          'approach',
+          'solution',
+          'outcomes',
+          'technologies',
+          'imageUrl',
+          'imageAlt',
+          'status',
+          'createdBy',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 140 &&
+        data.industry is string && data.industry.size() <= 100 &&
+        data.challenge is string && data.challenge.size() >= 1 && data.challenge.size() <= 1200 &&
+        data.approach is string && data.approach.size() >= 1 && data.approach.size() <= 1200 &&
+        data.solution is string && data.solution.size() >= 1 && data.solution.size() <= 1200 &&
+        data.outcomes is string && data.outcomes.size() >= 1 && data.outcomes.size() <= 1200 &&
+        data.technologies is list && data.technologies.size() <= 12 &&
+          (data.technologies.size() == 0 || (data.technologies[0] is string && data.technologies[0].size() <= 40)) &&
+        isSafeOptionalUrl(data.imageUrl, 500) &&
+        data.imageAlt is string && data.imageAlt.size() <= 240 &&
+        data.status is string && data.status.size() <= 20 &&
+          data.status in ['draft', 'published'] &&
+        isValidId(data.createdBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTeamMember(data) {
+      return data.keys().hasAll([
+          'name',
+          'role',
+          'bio',
+          'imageUrl',
+          'imageAlt',
+          'status',
+          'createdBy',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'name',
+          'role',
+          'bio',
+          'imageUrl',
+          'imageAlt',
+          'status',
+          'createdBy',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        data.role is string && data.role.size() >= 1 && data.role.size() <= 120 &&
+        data.bio is string && data.bio.size() >= 1 && data.bio.size() <= 800 &&
+        isSafeOptionalUrl(data.imageUrl, 500) &&
+        data.imageAlt is string && data.imageAlt.size() <= 240 &&
+        data.status is string && data.status.size() <= 20 &&
+          data.status in ['draft', 'published'] &&
+        isValidId(data.createdBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidContactSettings(data) {
+      return data.keys().hasAll([
+          'email',
+          'phone',
+          'location',
+          'linkedinUrl',
+          'githubUrl',
+          'xUrl',
+          'updatedBy',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'email',
+          'phone',
+          'location',
+          'linkedinUrl',
+          'githubUrl',
+          'xUrl',
+          'updatedBy',
+          'updatedAt'
+        ]) &&
+        data.email is string && data.email.size() <= 160 &&
+          (data.email.size() == 0 || data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$')) &&
+        data.phone is string && data.phone.size() <= 40 &&
+        data.location is string && data.location.size() <= 160 &&
+        isSafeOptionalUrl(data.linkedinUrl, 300) &&
+        isSafeOptionalUrl(data.githubUrl, 300) &&
+        isSafeOptionalUrl(data.xUrl, 300) &&
+        isValidId(data.updatedBy) &&
+        data.updatedAt is timestamp;
+    }
+
+    // ---- Enquiries (public write-only intake, admin-only read/manage) ----
+    match /enquiries/{enquiryId} {
+      allow create: if isValidId(enquiryId) &&
+        isValidEnquiry(incoming()) &&
+        incoming().status == 'new' &&
+        !('adminNote' in incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow get: if isValidId(enquiryId) && isAdmin();
+      allow list: if isAdmin();
+
+      allow update: if isVerified() &&
+        isValidId(enquiryId) &&
+        isValidEnquiry(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNote', 'updatedAt']) &&
+        isAdmin();
+
+      allow delete: if isValidId(enquiryId) && isAdmin();
+    }
+
+    // ---- Verified Projects (public read for published, admin full control) ----
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && (existing().status == 'published' || isAdmin());
+      allow list: if existing().status == 'published' || isAdmin();
+
+      allow create: if isVerified() &&
+        isValidId(projectId) &&
+        isValidProject(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+
+      allow update: if isVerified() &&
+        isValidId(projectId) &&
+        isValidProject(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'industry',
+          'challenge',
+          'approach',
+          'solution',
+          'outcomes',
+          'technologies',
+          'imageUrl',
+          'imageAlt',
+          'status',
+          'updatedAt'
+        ]) &&
+        isAdmin();
+
+      allow delete: if isValidId(projectId) && isAdmin();
+    }
+
+    // ---- Team Member Profiles (public read for published, admin full control) ----
+    match /team/{memberId} {
+      allow get: if isValidId(memberId) && (existing().status == 'published' || isAdmin());
+      allow list: if existing().status == 'published' || isAdmin();
+
+      allow create: if isVerified() &&
+        isValidId(memberId) &&
+        isValidTeamMember(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+
+      allow update: if isVerified() &&
+        isValidId(memberId) &&
+        isValidTeamMember(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'role',
+          'bio',
+          'imageUrl',
+          'imageAlt',
+          'status',
+          'updatedAt'
+        ]) &&
+        isAdmin();
+
+      allow delete: if isValidId(memberId) && isAdmin();
+    }
+
+    // ---- Public Contact Settings Singleton ----
+    match /settings/contact {
+      allow get: if true;
+      allow list: if false;
+
+      allow create: if isVerified() &&
+        isValidContactSettings(incoming()) &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+
+      allow update: if isVerified() &&
+        isValidContactSettings(incoming()) &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'email',
+          'phone',
+          'location',
+          'linkedinUrl',
+          'githubUrl',
+          'xUrl',
+          'updatedBy',
+          'updatedAt'
+        ]) &&
+        isAdmin();
+
+      allow delete: if false;
+    }
+
+    // ---- Admin Registry (read-only from client; no self-assignment) ----
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isVerified() && (request.auth.uid == adminId || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+  }
+}

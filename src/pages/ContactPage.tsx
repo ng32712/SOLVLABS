@@ -4,7 +4,7 @@ import {
   Check,
   CheckCircle2,
   Copy,
-  Info,
+  Loader2,
   X,
 } from 'lucide-react';
 import { CONTACT_FORM_OPTIONS } from '../data/siteContent';
@@ -13,6 +13,9 @@ import {
   OvalHighlight,
   SparkleStar,
 } from '../components/HandDrawnAccents';
+import { useFirebase } from '../contexts/FirebaseContext';
+import { isQuotaExceededError } from '../lib/firebase';
+import { submitEnquiry, VALIDATION_LIMITS } from '../lib/siteRepository';
 
 interface ContactPageProps {
   search: string;
@@ -36,6 +39,7 @@ type FormErrors = Partial<Record<keyof FormValues, string>>;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export function ContactPage({ search, onNavigate }: ContactPageProps) {
+  const { contactSettings } = useFirebase();
   const [values, setValues] = useState<FormValues>({
     name: '',
     email: '',
@@ -52,6 +56,9 @@ export function ContactPage({ search, onNavigate }: ContactPageProps) {
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'error' | 'success'>(
     'idle'
   );
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [serverError, setServerError] = useState<string | null>(null);
+  const [submittedRefId, setSubmittedRefId] = useState<string | null>(null);
   const [privacyModalOpen, setPrivacyModalOpen] = useState(false);
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'fallback'>(
     'idle'
@@ -87,24 +94,42 @@ export function ContactPage({ search, onNavigate }: ContactPageProps) {
 
   const validate = (form: FormValues): FormErrors => {
     const nextErrors: FormErrors = {};
-    if (!form.name.trim()) {
+    const limits = VALIDATION_LIMITS.enquiry;
+    const trimmedName = form.name.trim();
+    const trimmedEmail = form.email.trim();
+    const trimmedDesc = form.description.trim();
+
+    if (!trimmedName) {
       nextErrors.name = 'Please enter your name.';
+    } else if (trimmedName.length > limits.nameMax) {
+      nextErrors.name = `Name must be ${limits.nameMax} characters or fewer.`;
     }
-    if (!form.email.trim()) {
+    if (!trimmedEmail) {
       nextErrors.email = 'Please enter your work email address.';
-    } else if (!EMAIL_PATTERN.test(form.email.trim())) {
+    } else if (
+      trimmedEmail.length > limits.emailMax ||
+      !EMAIL_PATTERN.test(trimmedEmail)
+    ) {
       nextErrors.email = 'Please enter a valid email address.';
     }
-    if (!form.description.trim()) {
+    if (form.company.trim().length > limits.companyMax) {
+      nextErrors.company = `Organization name must be ${limits.companyMax} characters or fewer.`;
+    }
+    if (form.role.trim().length > limits.roleMax) {
+      nextErrors.role = `Role must be ${limits.roleMax} characters or fewer.`;
+    }
+    if (!trimmedDesc) {
       nextErrors.description =
         'Please share a short description of what you would like to improve.';
-    } else if (form.description.trim().length < 15) {
+    } else if (trimmedDesc.length < limits.descriptionMin) {
       nextErrors.description =
-        'Please add a little more detail (at least 15 characters).';
+        `Please add a little more detail (at least ${limits.descriptionMin} characters).`;
+    } else if (trimmedDesc.length > limits.descriptionMax) {
+      nextErrors.description = `Please keep your description under ${limits.descriptionMax} characters.`;
     }
     if (!form.privacyAccepted) {
       nextErrors.privacyAccepted =
-        'Please acknowledge the privacy note before submitting.';
+        'Please acknowledge the privacy notice before submitting.';
     }
     return nextErrors;
   };
@@ -123,13 +148,17 @@ export function ContactPage({ search, onNavigate }: ContactPageProps) {
     }
     if (submitStatus === 'error') {
       setSubmitStatus('idle');
+      setServerError(null);
     }
   };
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isSubmitting) return;
+
     const validationErrors = validate(values);
     setErrors(validationErrors);
+    setServerError(null);
 
     if (Object.keys(validationErrors).length > 0) {
       setSubmitStatus('error');
@@ -139,11 +168,27 @@ export function ContactPage({ search, onNavigate }: ContactPageProps) {
       return;
     }
 
-    // Frontend-only demo submission: no data is transmitted or persisted.
-    setSubmitStatus('success');
-    requestAnimationFrame(() => {
-      statusRef.current?.focus();
-    });
+    setIsSubmitting(true);
+    try {
+      const refId = await submitEnquiry(values);
+      setSubmittedRefId(refId);
+      setSubmitStatus('success');
+      requestAnimationFrame(() => {
+        statusRef.current?.focus();
+      });
+    } catch (error) {
+      setServerError(
+        isQuotaExceededError(error)
+          ? 'Daily submission quota has been reached. Please copy your brief and try again tomorrow.'
+          : 'We could not save your enquiry right now. Please check your connection and try again.'
+      );
+      setSubmitStatus('error');
+      requestAnimationFrame(() => {
+        statusRef.current?.focus();
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleReset = () => {
@@ -159,6 +204,8 @@ export function ContactPage({ search, onNavigate }: ContactPageProps) {
       privacyAccepted: false,
     });
     setErrors({});
+    setServerError(null);
+    setSubmittedRefId(null);
     setSubmitStatus('idle');
     setCopyState('idle');
   };
@@ -244,22 +291,6 @@ export function ContactPage({ search, onNavigate }: ContactPageProps) {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
             {/* Form Column */}
             <div className="lg:col-span-8">
-              {/* Clear Frontend Demo Banner */}
-              <div
-                role="note"
-                className="mb-8 rounded-2xl bg-[#E6F7F1] border border-[#B5E6D6] px-5 py-4 flex items-start gap-3.5"
-              >
-                <Info
-                  className="w-5 h-5 text-[#20B486] shrink-0 mt-0.5"
-                  aria-hidden="true"
-                />
-                <p className="text-sm leading-[1.55] text-[#1E293B]">
-                  <strong>Frontend demo notice:</strong> This form demonstrates
-                  client-side validation and confirmation states only. No
-                  message is sent or stored until a secure backend is connected.
-                </p>
-              </div>
-
               {/* Accessible Status Banner */}
               {submitStatus === 'error' && (
                 <div
@@ -274,8 +305,8 @@ export function ContactPage({ search, onNavigate }: ContactPageProps) {
                     aria-hidden="true"
                   />
                   <p className="text-sm sm:text-[15px] font-medium leading-[1.5]">
-                    We couldn’t send your enquiry. Please check the required
-                    fields and try again.
+                    {serverError ||
+                      'We couldn’t send your enquiry. Please check the required fields and try again.'}
                   </p>
                 </div>
               )}
@@ -292,18 +323,21 @@ export function ContactPage({ search, onNavigate }: ContactPageProps) {
                     <CheckCircle2 className="w-6 h-6" aria-hidden="true" />
                   </div>
                   <h2 className="font-display font-bold text-[#101A2C] text-2xl sm:text-3xl tracking-[-0.025em] mb-4">
-                    Demo submission complete
+                    Enquiry received
                   </h2>
                   <p className="text-[#475467] text-base sm:text-lg leading-[1.65] mb-5">
                     Thank you for contacting SOLVLABS. Your enquiry has been
-                    received. We’ll review it and respond using the contact
-                    details you provided.
+                    saved securely for our team to review, and we will follow up
+                    using the email address you provided.
                   </p>
-                  <p className="text-sm text-[#667085] bg-white border border-[#E4E8F0] rounded-xl px-4 py-3 mb-6">
-                    Demo mode reminder: This is a frontend preview, so no email
-                    or database message was actually delivered. You can copy
-                    your formatted brief below to save or send manually.
-                  </p>
+                  {submittedRefId && (
+                    <p className="text-sm text-[#101A2C] bg-white border border-[#E4E8F0] rounded-xl px-4 py-3 mb-6 tabular-nums">
+                      Reference ID:{' '}
+                      <span className="font-mono font-semibold text-[#0F7659]">
+                        {submittedRefId}
+                      </span>
+                    </p>
+                  )}
                   {copyState === 'fallback' && (
                     <div className="mb-6">
                       <label
@@ -345,7 +379,7 @@ export function ContactPage({ search, onNavigate }: ContactPageProps) {
                       onClick={handleReset}
                       className="inline-flex items-center justify-center rounded-full bg-[#101A2C] hover:bg-[#1B2942] text-white text-sm font-semibold px-6 py-3 min-h-[44px] transition-colors cursor-pointer"
                     >
-                      Send another demo enquiry
+                      Send another enquiry
                     </button>
                   </div>
                 </div>
@@ -646,8 +680,8 @@ export function ContactPage({ search, onNavigate }: ContactPageProps) {
                         >
                           privacy notice
                         </button>{' '}
-                        and understand this frontend form is a demonstration
-                        only.{' '}
+                        and consent to SOLVLABS storing this enquiry so our team
+                        can review and respond.{' '}
                         <span className="text-[#DC2626]" aria-hidden="true">
                           *
                         </span>
@@ -666,9 +700,20 @@ export function ContactPage({ search, onNavigate }: ContactPageProps) {
                   <div className="pt-2">
                     <button
                       type="submit"
-                      className="w-full sm:w-auto inline-flex items-center justify-center rounded-full bg-[#20B486] hover:bg-[#29C494] text-[#101A2C] text-[15px] font-semibold px-8 py-3.5 min-h-[48px] transition-colors shadow-[0_10px_24px_-10px_rgba(32,180,134,0.65)] cursor-pointer"
+                      disabled={isSubmitting}
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-[#20B486] hover:bg-[#29C494] disabled:opacity-65 disabled:cursor-not-allowed text-[#101A2C] text-[15px] font-semibold px-8 py-3.5 min-h-[48px] transition-colors shadow-[0_10px_24px_-10px_rgba(32,180,134,0.65)] cursor-pointer"
                     >
-                      Send Enquiry
+                      {isSubmitting ? (
+                        <>
+                          <Loader2
+                            className="w-4 h-4 animate-spin"
+                            aria-hidden="true"
+                          />
+                          Sending enquiry...
+                        </>
+                      ) : (
+                        'Send Enquiry'
+                      )}
                     </button>
                   </div>
                 </form>
@@ -715,10 +760,39 @@ export function ContactPage({ search, onNavigate }: ContactPageProps) {
                 <h2 className="font-display font-bold text-[#101A2C] text-lg tracking-[-0.02em] mb-2">
                   Direct contact details
                 </h2>
-                <p className="text-sm text-[#667085] leading-[1.6]">
-                  Official email, phone, and office details are not published in
-                  this frontend preview and will be added once approved.
-                </p>
+                {contactSettings &&
+                (contactSettings.email ||
+                  contactSettings.phone ||
+                  contactSettings.location) ? (
+                  <div className="space-y-2 text-sm text-[#475467]">
+                    {contactSettings.email && (
+                      <p>
+                        <a
+                          href={`mailto:${contactSettings.email}`}
+                          className="text-[#0F7659] font-medium hover:text-[#101A2C] underline underline-offset-4"
+                        >
+                          {contactSettings.email}
+                        </a>
+                      </p>
+                    )}
+                    {contactSettings.phone && (
+                      <p>
+                        <a
+                          href={`tel:${contactSettings.phone.replace(/\s+/g, '')}`}
+                          className="hover:text-[#101A2C]"
+                        >
+                          {contactSettings.phone}
+                        </a>
+                      </p>
+                    )}
+                    {contactSettings.location && <p>{contactSettings.location}</p>}
+                  </div>
+                ) : (
+                  <p className="text-sm text-[#667085] leading-[1.6]">
+                    Official email, phone, and office details will appear here
+                    once published in the admin console.
+                  </p>
+                )}
               </div>
             </aside>
           </div>
@@ -746,7 +820,7 @@ export function ContactPage({ search, onNavigate }: ContactPageProps) {
                 id="privacy-dialog-title"
                 className="font-display font-bold text-[#101A2C] text-2xl tracking-[-0.02em]"
               >
-                Privacy Notice (Demo)
+                Privacy Notice
               </h2>
               <button
                 type="button"
@@ -762,15 +836,14 @@ export function ContactPage({ search, onNavigate }: ContactPageProps) {
             </div>
             <div className="space-y-3 text-sm sm:text-[15px] text-[#475467] leading-[1.65]">
               <p>
-                This website is a frontend-only demonstration for SOLVLABS. Any
-                information entered into this contact form stays strictly inside
-                your browser session and is not sent to a server, email inbox,
-                or database.
+                Information submitted through this form is saved securely in the
+                SOLVLABS Firestore database solely so authorized team members can
+                review your request and respond.
               </p>
               <p>
-                When a secure backend is connected in production, an approved
-                SOLVLABS privacy policy detailing how enquiry data is handled,
-                retained, and protected should replace this notice.
+                Enquiry records are protected by access rules so other visitors
+                cannot view your contact details or project brief. Please avoid
+                including confidential passwords or regulated personal data.
               </p>
             </div>
             <div className="mt-7 flex flex-wrap items-center justify-between gap-3">

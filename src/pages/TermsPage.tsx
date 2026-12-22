@@ -21,9 +21,9 @@ const TERMS_SECTIONS = [
     ],
   },
   {
-    title: '3. Frontend contact form notice',
+    title: '3. Contact enquiry submissions',
     body: [
-      'The enquiry form currently operates as a client-side demonstration only. Submitting the form validates your inputs locally and does not send, store, or establish receipt of any message until a secure backend service is connected.',
+      'Project enquiries submitted through the contact form are validated and stored securely for review by authorized SOLVLABS administrators. Submitting an enquiry starts a conversation and does not constitute a binding contract or guaranteed response window.',
     ],
   },
   {

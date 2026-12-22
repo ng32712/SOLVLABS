@@ -28,6 +28,37 @@
     background-color: var(--color-warm-white);
     color: var(--color-navy);
     scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: #9FB0C8 var(--color-warm-white);
+  }
+
+  /* Custom WebKit scrollbar matching SOLVLABS palette */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--color-warm-white);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: #9FB0C8;
+    border-radius: 9999px;
+    border: 2px solid var(--color-warm-white);
+    transition: background-color 180ms ease;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-blue-electric);
+  }
+
+  ::-webkit-scrollbar-thumb:active {
+    background-color: var(--color-accent-ink);
+  }
+
+  ::-webkit-scrollbar-corner {
+    background: var(--color-warm-white);
   }
 
   /* Custom scrollbar: brand colors, native behavior and keyboard support */

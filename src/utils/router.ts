@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
-import { LEGAL_ROUTES, ROUTES, type RoutePath } from '../data/siteContent';
+import { ADMIN_ROUTE, LEGAL_ROUTES, ROUTES, type RoutePath } from '../data/siteContent';
 
-const ALL_ROUTES = [...ROUTES, ...LEGAL_ROUTES];
+const ALL_ROUTES = [...ROUTES, ...LEGAL_ROUTES, ADMIN_ROUTE];
 const VALID_PATHS = new Set<string>(ALL_ROUTES.map((r) => r.path));
 
 export function normalizePath(pathname: string): RoutePath {
